@@ -54,12 +54,12 @@
 
                         <dt class="col-sm-4">Рецепты:</dt>
                         <dd class="col-sm-8">
-                            <span class="badge bg-info">@Model.Patient.PrescriptionsCount</span>
+                            <span class="badge bg-info" title="Количество рецептов">@Model.Patient.PrescriptionsCount</span>
                         </dd>
 
                         <dt class="col-sm-4">Потребности:</dt>
                         <dd class="col-sm-8">
-                            <span class="badge bg-warning">@Model.Patient.MedicationNeedsCount</span>
+                            <span class="badge status-pending" title="Количество потребностей">@Model.Patient.MedicationNeedsCount</span>
                         </dd>
                     </dl>
                 </div>
@@ -360,7 +360,7 @@ else
                     <td>${prescription.doctor.fullName || 'Не указан'}</td>
                     <td>
                         ${prescription.privilege.privilegeType ? 
-                            `<span class="badge bg-primary">${prescription.privilege.privilegeType}</span><br/>
+                            `<span class="badge bg-primary" title="Тип льготы">${prescription.privilege.privilegeType}</span><br/>
                              <small class="text-muted">Код: ${prescription.privilege.categoryCode}</small>` : 
                             '<span class="text-muted">Не указана</span>'}
                     </td>
@@ -371,7 +371,7 @@ else
                         <span class="badge bg-secondary" title="Количество выданных упаковок">${prescription.packNumber}</span>
                     </td>
                     <td>
-                        <span class="badge bg-warning" title="Срок действия рецепта">${prescription.expirationPeriod} дн.</span>
+                        <span class="badge status-pending" title="Срок действия рецепта">${prescription.expirationPeriod} дн.</span>
                     </td>
                     <td>
                         ${getPrescriptionStatus(prescription)}
@@ -386,15 +386,15 @@ else
         // Получение статуса рецепта
         function getPrescriptionStatus(prescription) {
             if (prescription.isRevoked) {
-                return '<span class="badge bg-danger">Отозван</span>';
+                return '<span class="badge status-error" title="Рецепт отозван">Отозван</span>';
             }
             if (prescription.isDeleted) {
-                return '<span class="badge bg-secondary">Удален</span>';
+                return '<span class="badge status-disabled" title="Рецепт удален">Удален</span>';
             }
             if (prescription.isRealised) {
-                return '<span class="badge bg-success">Выдан</span>';
+                return '<span class="badge status-active" title="Рецепт выдан">Выдан</span>';
             }
-            return '<span class="badge bg-warning">Активен</span>';
+            return '<span class="badge status-pending" title="Рецепт активен">Активен</span>';
         }
 
         // Форматирование даты

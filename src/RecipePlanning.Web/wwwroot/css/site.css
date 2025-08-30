@@ -1,3 +1,46 @@
+/* CSS переменные для улучшенной цветовой схемы */
+:root {
+    /* Основные цвета с улучшенным контрастом */
+    --primary-color: #0056b3;
+    --primary-hover: #004085;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #0dcaf0;
+    --secondary-color: #6c757d;
+    
+    /* Нейтральные цвета */
+    --white: #ffffff;
+    --light-gray: #f8f9fa;
+    --border-color: #dee2e6;
+    --text-dark: #212529;
+    --text-muted: #6c757d;
+    
+    /* Фоновые цвета */
+    --bg-light: #f8f9fa;
+    --bg-card: #ffffff;
+    --bg-hover: rgba(0, 0, 0, 0.05);
+    
+    /* Улучшенные alert цвета с лучшим контрастом */
+    --alert-info-bg: #cce7ff;
+    --alert-info-border: #99cfff;
+    --alert-info-text: #004085;
+    
+    --alert-warning-bg: #fff3cd;
+    --alert-warning-border: #ffeaa7;
+    --alert-warning-text: #664d03;
+    
+    --alert-danger-bg: #f8d7da;
+    --alert-danger-border: #f5c6cb;
+    --alert-danger-text: #58151c;
+    
+    --alert-success-bg: #d1e7dd;
+    --alert-success-border: #badbcc;
+    --alert-success-text: #0f5132;
+}
+
+
+
 html {
     font-size: 14px;
 }
@@ -9,7 +52,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem var(--white), 0 0 0 0.25rem #258cfb;
 }
 
 html {
@@ -33,6 +76,13 @@ body {
 .card {
     box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
     border: 1px solid rgba(0, 0, 0, 0.125);
+    background-color: var(--bg-card);
+    transition: all 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
 }
 
 .card-header {
@@ -49,19 +99,50 @@ body {
     font-size: 0.75em;
 }
 
+/* Улучшенные badge стили с иконками для доступности */
+.badge.bg-primary::before {
+    content: "● ";
+    color: var(--white);
+}
+
+.badge.bg-success::before {
+    content: "✓ ";
+    color: var(--white);
+}
+
+.badge.bg-warning::before {
+    content: "⚠ ";
+    color: var(--text-dark);
+}
+
+.badge.bg-danger::before {
+    content: "✗ ";
+    color: var(--white);
+}
+
+.badge.bg-info::before {
+    content: "ℹ ";
+    color: var(--white);
+}
+
+.badge.bg-secondary::before {
+    content: "○ ";
+    color: var(--white);
+}
+
 .list-group-item-action:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--bg-hover);
 }
 
 /* Стили для модальных окон */
 .modal-header {
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
+    background-color: var(--bg-light);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .modal-footer {
-    background-color: #f8f9fa;
-    border-top: 1px solid #dee2e6;
+    background-color: var(--bg-light);
+    border-top: 1px solid var(--border-color);
 }
 
 /* Стили для форм */
@@ -71,13 +152,18 @@ body {
 }
 
 .btn-primary {
-    background-color: #007bff;
-    border-color: #007bff;
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--white);
+    font-weight: 500;
+    transition: all 0.2s ease;
 }
 
 .btn-primary:hover {
-    background-color: #0069d9;
-    border-color: #0062cc;
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
 }
 
 /* Стили для навигации */
@@ -109,39 +195,142 @@ body {
 
 /* Стили для пагинации */
 .pagination .page-link {
-    color: #007bff;
+    color: var(--primary-color);
 }
 
 .pagination .page-item.active .page-link {
-    background-color: #007bff;
-    border-color: #007bff;
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
 }
 
-/* Стили для алертов */
+/* Улучшенные стили для алертов с лучшим контрастом */
 .alert {
     border-radius: 0.375rem;
 }
 
 .alert-info {
-    background-color: #d1ecf1;
-    border-color: #bee5eb;
-    color: #0c5460;
+    background-color: var(--alert-info-bg);
+    border-color: var(--alert-info-border);
+    color: var(--alert-info-text);
 }
 
 .alert-warning {
-    background-color: #fff3cd;
-    border-color: #ffeaa7;
-    color: #856404;
+    background-color: var(--alert-warning-bg);
+    border-color: var(--alert-warning-border);
+    color: var(--alert-warning-text);
 }
 
 .alert-danger {
-    background-color: #f8d7da;
-    border-color: #f5c6cb;
-    color: #721c24;
+    background-color: var(--alert-danger-bg);
+    border-color: var(--alert-danger-border);
+    color: var(--alert-danger-text);
 }
 
 .alert-success {
-    background-color: #d4edda;
-    border-color: #c3e6cb;
-    color: #155724;
+    background-color: var(--alert-success-bg);
+    border-color: var(--alert-success-border);
+    color: var(--alert-success-text);
+}
+
+/* Семантические классы состояний */
+.status-active {
+    background-color: var(--success-color);
+    color: var(--white);
+}
+
+.status-pending {
+    background-color: var(--warning-color);
+    color: var(--text-dark);
+}
+
+.status-error {
+    background-color: var(--danger-color);
+    color: var(--white);
+}
+
+.status-info {
+    background-color: var(--info-color);
+    color: var(--white);
+}
+
+.status-disabled {
+    background-color: var(--secondary-color);
+    color: var(--white);
+}
+
+/* Утилитарные классы для цветов */
+.text-primary-dark { color: var(--primary-hover); }
+.text-success-dark { color: #1e7e34; }
+.text-warning-dark { color: #e0a800; }
+.text-danger-dark { color: #c82333; }
+.text-info-dark { color: #117a8b; }
+
+.bg-primary-light { background-color: #e3f2fd; }
+.bg-success-light { background-color: #e8f5e8; }
+.bg-warning-light { background-color: #fff8e1; }
+.bg-danger-light { background-color: #ffebee; }
+.bg-info-light { background-color: #e1f5fe; }
+
+/* Улучшенные стили для карточек статистики */
+.card-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+    color: var(--white);
+}
+
+.card-success {
+    background: linear-gradient(135deg, var(--success-color), #1e7e34);
+    color: var(--white);
+}
+
+.card-info {
+    background: linear-gradient(135deg, var(--info-color), #117a8b);
+    color: var(--white);
+}
+
+.card-warning {
+    background: linear-gradient(135deg, var(--warning-color), #e0a800);
+    color: var(--text-dark);
+}
+
+/* Улучшенные hover эффекты для кнопок */
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+}
+
+.btn-outline-success:hover {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.btn-outline-warning:hover {
+    background-color: var(--warning-color);
+    border-color: var(--warning-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+}
+
+.btn-outline-danger:hover {
+    background-color: var(--danger-color);
+    border-color: var(--danger-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+}
+
+.btn-outline-info:hover {
+    background-color: var(--info-color);
+    border-color: var(--info-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(23, 162, 184, 0.3);
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(108, 117, 125, 0.3);
 }

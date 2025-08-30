@@ -10,28 +10,28 @@
 </head>
 <body>
 <header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3" role="navigation" aria-label="Главная навигация">
         <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-page="/Index">Система планирования</a>
+            <a class="navbar-brand" asp-area="" asp-page="/Index" aria-label="Главная страница">Система планирования</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
                     aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+                    aria-expanded="false" aria-label="Переключить навигацию">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Index">Главная</a>
+                        <a class="nav-link text-dark" asp-area="" asp-page="/Index" aria-label="Перейти на главную страницу">Главная</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Patients/Index">Пациенты</a>
+                        <a class="nav-link text-dark" asp-area="" asp-page="/Patients/Index" aria-label="Управление пациентами">Пациенты</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Medications/Index">Препараты</a>
+                        <a class="nav-link text-dark" asp-area="" asp-page="/Medications/Index" aria-label="Справочник препаратов">Препараты</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Import/Index">Импорт</a>
+                        <a class="nav-link text-dark" asp-area="" asp-page="/Import/Index" aria-label="Импорт данных">Импорт</a>
                     </li>
                 </ul>
             </div>

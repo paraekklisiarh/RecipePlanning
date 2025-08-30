@@ -84,12 +84,12 @@
                                 </a>
                             </td>
                             <td>@patient.CardNumber</td>
-                            <td>
-                                <span class="badge bg-info">@patient.PrescriptionsCount</span>
-                            </td>
-                            <td>
-                                <span class="badge bg-warning">@patient.MedicationNeedsCount</span>
-                            </td>
+                                                    <td>
+                            <span class="badge bg-info" title="Количество рецептов">@patient.PrescriptionsCount</span>
+                        </td>
+                        <td>
+                            <span class="badge status-pending" title="Количество потребностей">@patient.MedicationNeedsCount</span>
+                        </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <a asp-page="Details" asp-route-id="@patient.Id"

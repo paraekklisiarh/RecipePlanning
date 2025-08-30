@@ -50,7 +50,7 @@
 
                         <dt class="col-sm-4">Потребности:</dt>
                         <dd class="col-sm-8">
-                            <span class="badge bg-warning">@Model.PatientNeeds.Count</span>
+                            <span class="badge status-pending" title="Количество потребностей">@Model.PatientNeeds.Count</span>
                         </dd>
                     </dl>
                 </div>
@@ -96,7 +96,7 @@
                                                     _ => need.NeedType.ToString(),
                                                 };
                                             }
-                                            <span class="badge bg-info">@needTypeText</span>
+                                            <span class="badge bg-info" title="Тип потребности">@needTypeText</span>
                                         </td>
                                         <td>
                                             @if (need.DaysInterval.HasValue)
