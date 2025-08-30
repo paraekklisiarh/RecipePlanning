@@ -1,0 +1,428 @@
+@page "{id:guid}"
+@model DetailsModel
+@{
+    ViewData["Title"] = $"Пациент: {Model.Patient?.FullName}";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Пациент: @Model.Patient?.FullName</h2>
+    <div class="btn-group">
+        <a asp-page="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Назад к списку
+        </a>
+        <a asp-page="Needs/Index" asp-route-patientId="@Model.Patient?.Id" class="btn btn-warning">
+            <i class="fas fa-list"></i> Потребности
+        </a>
+
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNeedModal">
+            <i class="fas fa-plus"></i> Добавить потребность
+        </button>
+    </div>
+</div>
+
+@if (Model.Patient != null)
+{
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Основная информация</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">ФИО:</dt>
+                        <dd class="col-sm-8">@Model.Patient.FullName</dd>
+
+                        <dt class="col-sm-4">Номер карты:</dt>
+                        <dd class="col-sm-8">@Model.Patient.CardNumber</dd>
+
+                        <dt class="col-sm-4">Рецепты:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info" title="Количество рецептов">@Model.Patient.PrescriptionsCount</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Потребности:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge status-pending" title="Количество потребностей">@Model.Patient.MedicationNeedsCount</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Льготы и препараты</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Patient.Privileges.Any())
+                    {
+                        @foreach (PatientPrivilegeDto privilege in Model.Patient.Privileges)
+                        {
+                            <div class="mb-4">
+                                <h6 class="text-primary">
+                                    <i class="fas fa-certificate"></i> @privilege.PrivilegeType
+                                </h6>
+
+                                @foreach (PatientPrivilegeCodeDto privilegeCode in privilege.PrivilegeCodes)
+                                {
+                                    <div class="ms-3 mb-3">
+                                        <h6 class="text-secondary">
+                                            <i class="fas fa-tag"></i> Код: @privilegeCode.CategoryCode
+                                        </h6>
+
+                                        @if (privilegeCode.Medications.Any())
+                                        {
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                    <tr>
+                                                        <th>Препарат</th>
+                                                        <th>Потребность</th>
+                                                        <th>Обеспеченность</th>
+                                                        <th>Статус</th>
+                                                        <th>Действия</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    @foreach (PatientMedicationInPrivilegeDto medication in privilegeCode.Medications)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <strong>@medication.Medication.Name</strong><br/>
+                                                                <small class="text-muted">
+                                                                    @medication.Medication.Dose, @medication.Medication.DosageForm
+                                                                </small>
+                                                            </td>
+                                                            <td>
+                                                                @if (medication.PatientNeed != null)
+                                                                {
+                                                                    <span>@medication.PatientNeed.DailyNeed в день</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="text-muted">Не задана</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @if (medication.CoverageEndDate.HasValue)
+                                                                {
+                                                                    <span>до @medication.CoverageEndDate.Value.ToString("dd.MM.yyyy")</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="text-muted">Нет данных</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @{
+                                                                    string statusClass = medication.Status switch
+                                                                    {
+                                                                        CoverageStatus.NoCoverage => "danger",
+                                                                        CoverageStatus.EndingSoon => "warning",
+                                                                        CoverageStatus.Sufficient => "success",
+                                                                        _ => "secondary",
+                                                                    };
+
+                                                                    string statusText = medication.Status switch
+                                                                    {
+                                                                        CoverageStatus.NoCoverage => "Нет обеспеченности",
+                                                                        CoverageStatus.EndingSoon => "Заканчивается",
+                                                                        CoverageStatus.Sufficient => "Достаточно",
+                                                                        _ => "Неизвестно",
+                                                                    };
+                                                                }
+                                                                <span class="badge bg-@statusClass">@statusText</span>
+                                                            </td>
+                                                            <td>
+                                                                @if (medication.PatientNeed == null)
+                                                                {
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-outline-success"
+                                                                            onclick="setMedicationForNeed('@medication.Medication.Id', '@medication.Medication.Name')"
+                                                                            title="Задать потребность">
+                                                                        <i class="fas fa-plus"></i>
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a asp-page="Needs/Index"
+                                                                       asp-route-patientId="@Model.Patient.Id"
+                                                                       class="btn btn-sm btn-outline-primary"
+                                                                       title="Редактировать потребность">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </a>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted ms-3">Нет препаратов в данной льготе</p>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            У пациента нет льгот. Добавьте льготы через импорт данных.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица выданных рецептов -->
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5>Выданные рецепты</h5>
+        </div>
+        <div class="card-body">
+            <div id="prescriptionsLoading" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p class="mt-2">Загрузка рецептов...</p>
+            </div>
+            <div id="prescriptionsContent" style="display: none;">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>Номер рецепта</th>
+                            <th>Дата выписки</th>
+                            <th>Препарат</th>
+                            <th>Врач</th>
+                            <th>Льгота</th>
+                            <th title="Количество выданных доз препарата">Количество доз</th>
+                            <th title="Количество выданных упаковок">Количество упаковок</th>
+                            <th title="Срок действия рецепта в днях">Срок действия</th>
+                            <th>Статус</th>
+                            <th>Дата выдачи</th>
+                        </tr>
+                        </thead>
+                        <tbody id="prescriptionsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noPrescriptions" class="alert alert-info" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    У пациента нет выданных рецептов.
+                </div>
+            </div>
+            <div id="prescriptionsError" class="alert alert-danger" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorMessage">Ошибка при загрузке рецептов</span>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i>
+        Пациент не найден.
+    </div>
+}
+
+<!-- Модальное окно добавления потребности -->
+<div class="modal fade" id="addNeedModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить потребность</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="CreateNeed" asp-route-id="@Model.Patient?.Id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label asp-for="CreateNeedDto.MedicationId" class="form-label">Препарат *</label>
+                        <select asp-for="CreateNeedDto.MedicationId" class="form-select" required>
+                            <option value="">Выберите препарат</option>
+                            @foreach (MedicationDto medication in Model.AvailableMedications)
+                            {
+                                <option
+                                    value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CreateNeedDto.MedicationId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CreateNeedDto.DailyNeed" class="form-label">Суточная потребность *</label>
+                        <input asp-for="CreateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0"
+                               required/>
+                        <span asp-validation-for="CreateNeedDto.DailyNeed" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CreateNeedDto.NeedType" class="form-label">Тип потребности *</label>
+                        <select asp-for="CreateNeedDto.NeedType" class="form-select" required>
+                            <option value="Daily">Ежедневно</option>
+                            <option value="Interval">По интервалу</option>
+                        </select>
+                        <span asp-validation-for="CreateNeedDto.NeedType" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3" id="intervalGroup" style="display: none;">
+                        <label asp-for="CreateNeedDto.DaysInterval" class="form-label">Интервал (дни)</label>
+                        <input asp-for="CreateNeedDto.DaysInterval" type="number" class="form-control" min="1"
+                               value="1"/>
+                        <span asp-validation-for="CreateNeedDto.DaysInterval" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Показать/скрыть поле интервала при изменении типа потребности
+        document.getElementById('CreateNeedDto_NeedType').addEventListener('change', function() {
+            const intervalGroup = document.getElementById('intervalGroup');
+            intervalGroup.style.display = this.value === 'Interval' ? 'block' : 'none';
+        });
+        
+        // Установка препарата для потребности
+        function setMedicationForNeed(medicationId, medicationName) {
+            document.getElementById('CreateNeedDto_MedicationId').value = medicationId;
+            new bootstrap.Modal(document.getElementById('addNeedModal')).show();
+        }
+
+        // Асинхронная загрузка рецептов пациента
+        async function loadPatientPrescriptions(patientId) {
+            try {
+                const response = await fetch(`/api/patientprescriptions/${patientId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    displayPrescriptions(result.data);
+                } else {
+                    showPrescriptionsError(result.message || 'Ошибка при загрузке рецептов');
+                }
+            } catch (error) {
+                console.error('Error loading prescriptions:', error);
+                showPrescriptionsError('Произошла ошибка при загрузке рецептов');
+            }
+        }
+
+        // Отображение рецептов в таблице
+        function displayPrescriptions(prescriptions) {
+            const tableBody = document.getElementById('prescriptionsTableBody');
+            const noPrescriptions = document.getElementById('noPrescriptions');
+            const prescriptionsContent = document.getElementById('prescriptionsContent');
+
+            if (prescriptions.length === 0) {
+                noPrescriptions.style.display = 'block';
+                prescriptionsContent.style.display = 'block';
+                return;
+            }
+
+            tableBody.innerHTML = prescriptions.map(prescription => `
+                <tr>
+                    <td>${prescription.prescriptionNumber}</td>
+                    <td>${formatDate(prescription.prescriptionDate)}</td>
+                    <td>
+                        <strong>${prescription.medication.name}</strong><br/>
+                        <small class="text-muted">${prescription.medication.dose}, ${prescription.medication.dosageForm}</small>
+                    </td>
+                    <td>${prescription.doctor.fullName || 'Не указан'}</td>
+                    <td>
+                        ${prescription.privilege.privilegeType ? 
+                            `<span class="badge bg-primary" title="Тип льготы">${prescription.privilege.privilegeType}</span><br/>
+                             <small class="text-muted">Код: ${prescription.privilege.categoryCode}</small>` : 
+                            '<span class="text-muted">Не указана</span>'}
+                    </td>
+                    <td>
+                        <span class="badge bg-info" title="Количество выданных доз">${prescription.packCount}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary" title="Количество выданных упаковок">${prescription.packNumber}</span>
+                    </td>
+                    <td>
+                        <span class="badge status-pending" title="Срок действия рецепта">${prescription.expirationPeriod} дн.</span>
+                    </td>
+                    <td>
+                        ${getPrescriptionStatus(prescription)}
+                    </td>
+                    <td>${prescription.releaseDate ? formatDate(prescription.releaseDate) : '<span class="text-muted">Не выдавался</span>'}</td>
+                </tr>
+            `).join('');
+
+            prescriptionsContent.style.display = 'block';
+        }
+
+        // Получение статуса рецепта
+        function getPrescriptionStatus(prescription) {
+            if (prescription.isRevoked) {
+                return '<span class="badge status-error" title="Рецепт отозван">Отозван</span>';
+            }
+            if (prescription.isDeleted) {
+                return '<span class="badge status-disabled" title="Рецепт удален">Удален</span>';
+            }
+            if (prescription.isRealised) {
+                return '<span class="badge status-active" title="Рецепт выдан">Выдан</span>';
+            }
+            return '<span class="badge status-pending" title="Рецепт активен">Активен</span>';
+        }
+
+        // Форматирование даты
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU');
+        }
+
+        // Показать ошибку загрузки рецептов
+        function showPrescriptionsError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('prescriptionsError').style.display = 'block';
+        }
+
+        // Скрыть индикатор загрузки
+        function hidePrescriptionsLoading() {
+            document.getElementById('prescriptionsLoading').style.display = 'none';
+        }
+
+        // Загрузка рецептов при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            const patientId = '@Model.Patient?.Id';
+            if (patientId) {
+                loadPatientPrescriptions(patientId).finally(() => {
+                    hidePrescriptionsLoading();
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,113 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Система планирования обеспечения лекарствами</h1>
+    <p class="lead">Система для оценки обеспеченности пациентов льготными лекарственными средствами</p>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card card-primary mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Пациенты</h5>
+                        <h2 class="card-text">@Model.Statistics.PatientsCount</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+                <a href="/Patients" class="btn btn-primary btn-sm">Управление</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card card-success mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Препараты</h5>
+                        <h2 class="card-text">@Model.Statistics.MedicationsCount</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-pills fa-2x"></i>
+                    </div>
+                </div>
+                <a href="/Medications" class="btn btn-success btn-sm">Справочник</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card card-info mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Рецепты</h5>
+                        <h2 class="card-text">@Model.Statistics.PrescriptionsCount</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-prescription fa-2x"></i>
+                    </div>
+                </div>
+                <a href="/Coverage" class="btn btn-info btn-sm">Отчеты</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card card-warning mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Импорт</h5>
+                        <h2 class="card-text">Данные</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-upload fa-2x"></i>
+                    </div>
+                </div>
+                <a href="/Import" class="btn btn-warning btn-sm">Загрузить</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <a href="/Patients" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-users"></i> Управление пациентами
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/Medications" class="btn btn-outline-success w-100 mb-2">
+                            <i class="fas fa-pills"></i> Справочник препаратов
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/Import" class="btn btn-outline-warning w-100 mb-2">
+                            <i class="fas fa-upload"></i> Импорт данных
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- FontAwesome подключен через libman -->
+}

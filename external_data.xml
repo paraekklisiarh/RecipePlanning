@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<DataSet name="DS_RECIPS_GRID">
+<row>
+<ID>25722028320</ID>
+<SRESERV></SRESERV>
+<PAT_FIO>Пациент2 П.П..</PAT_FIO> // ФИО пациента
+<REC_DATE>29.08.2025</REC_DATE> // Дата выдачи рецепта
+<REC_NUMB_S>0241948</REC_NUMB_S>
+<REC_SERNUMB>69075</REC_SERNUMB>
+<DIVISION_NAME>ОГБУЗ &quot;Молчановская РБ&quot; Поликлиническое отделение</DIVISION_NAME>
+<REC_NUMB>241948</REC_NUMB> // Номер рецепта
+<PRIV_TYPE>Фед.</PRIV_TYPE>
+<REC_TYPE>Фед.</REC_TYPE> // Тип льготы, по которой выдан рецепт
+<MED_NAME>ЛИЗИНОПРИЛ</MED_NAME> // Наименование лекарственного препарата
+<DOSE>10 мг, № 30</DOSE> // Дозировка лекарственного препарата
+<DISEASECASE>I11.9 Гипертензивная [гипертоническая] болезнь с преимущественным поражением сердца без (застойной) сердечной недостаточности</DISEASECASE>
+<EMPLOYER>0445600</EMPLOYER>
+<REC_EXPPERIOD>90</REC_EXPPERIOD> // Срок действия рецепта
+<EMP_FIO>Врач П.А.</EMP_FIO> // ФИО врача, выдавшего рецепт
+<PRIVELEGE>категория: 081</PRIVELEGE>
+<IS_REVOKED_MNEMO>Нет</IS_REVOKED_MNEMO> // Флаг отмены рецепта
+<PACK_COUNT>30</PACK_COUNT> // Количество единиц лекарственного препарата
+<MF_NAME>ТАБЛЕТКИ</MF_NAME> // Наименование лекарственной формы
+<FINSOURCE_NAME>Федеральный бюджет </FINSOURCE_NAME> // Тип льготы: федеральная или региональная
+<CARD_NUMB>342900</CARD_NUMB> // Номер карты пациента
+<PACK_NUMB>1</PACK_NUMB> // Количество упаковок лекарственного препарата
+<FULLNAME>ОГБУЗ &quot;Молчановская районная больница&quot;</FULLNAME>
+<RELEASE_DATE>29.08.2025</RELEASE_DATE> // Дата выдачи препарата в аптеке
+<ISSUE_QUANTITY></ISSUE_QUANTITY>
+<IS_REALISED_MNEMO>Да</IS_REALISED_MNEMO> // Флаг выданности рецепта
+<GR_PRIV></GR_PRIV>
+<CAT_PRIV>081</CAT_PRIV> // Код категории льготы
+<REC_NUMB_SER_107NP></REC_NUMB_SER_107NP>
+<NSI>21.20.10.148-000002-1-00140-2000000920004</NSI> // Номер системы идентификации лекарственного препарата
+<REC_KIND>Бумажный</REC_KIND>
+<IS_SENT_MNEMO>Да</IS_SENT_MNEMO>
+<EMPLOYER_ID>4919771376</EMPLOYER_ID>
+<PROVISIONED_DATE></PROVISIONED_DATE>
+<RECIPE_SPECS_ID>25722028324</RECIPE_SPECS_ID>
+<ISSUE_DRUG></ISSUE_DRUG>
+<REC_KIND_ID>0</REC_KIND_ID>
+<DIVISION_ID>87151298</DIVISION_ID>
+<REC_NUMB_SER_88></REC_NUMB_SER_88>
+<REC_TYPE_ID>0</REC_TYPE_ID>
+<IS_SENT>1</IS_SENT>
+<PRIV_SIGN>1</PRIV_SIGN>
+<IS_DELETE>0</IS_DELETE> // Флаг удаления рецепта
+<PRINT_COUNT>1</PRINT_COUNT>
+<PERSMEDCARD_ID>105757863</PERSMEDCARD_ID>
+<IS_IMN>0</IS_IMN>
+<IS_REALISED>1</IS_REALISED> // Флаг выданности рецепта
+<MKB_NAME>Гипертензивная [гипертоническая] болезнь с преимущественным поражением сердца без (застойной) сердечной недостаточности</MKB_NAME>
+<VISIT_VK></VISIT_VK>
+<KEK_SIGN>0</KEK_SIGN>
+<KEK_NUMB></KEK_NUMB>
+<IS_REVOKED>0</IS_REVOKED> // Флаг отмены рецепта
+<KEK_DATE></KEK_DATE>
+<X_ROWNUM_>1</X_ROWNUM_>
+<X_POSITION_></X_POSITION_>
+</row>
+
+<row>
+<ID>25723330811</ID>
+<SRESERV></SRESERV>
+<PAT_FIO>Пациентов П.П.</PAT_FIO>
+<REC_DATE>29.08.2025</REC_DATE>
+<REC_NUMB_S>0241959</REC_NUMB_S>
+<REC_SERNUMB>69075</REC_SERNUMB>
+<DIVISION_NAME>ОГБУЗ &quot;Молчановская РБ&quot; Поликлиническое отделение</DIVISION_NAME>
+<REC_NUMB>241959</REC_NUMB>
+<PRIV_TYPE>Рег.</PRIV_TYPE>
+<REC_TYPE>Рег.</REC_TYPE>
+<MED_NAME>ИНСУЛИН ГЛАРГИН</MED_NAME>
+<DOSE>300 ЕД/мл, 1,5 мл, № 5</DOSE>
+<DISEASECASE>E11.9 Инсулиннезависимый сахарный диабет без осложнений</DISEASECASE>
+<EMPLOYER>0445600</EMPLOYER>
+<REC_EXPPERIOD>30</REC_EXPPERIOD>
+<EMP_FIO>Врач П.А.</EMP_FIO>
+<PRIVELEGE>заболевание: 930</PRIVELEGE>
+<IS_REVOKED_MNEMO>Нет</IS_REVOKED_MNEMO>
+<PACK_COUNT>22,5</PACK_COUNT>
+<MF_NAME>РАСТВОР ДЛЯ ПОДКОЖНОГО ВВЕДЕНИЯ В КАРТРИДЖАХ В ШПРИЦ-РУЧКЕ</MF_NAME>
+<FINSOURCE_NAME>Бюджет субъекта РФ</FINSOURCE_NAME>
+<CARD_NUMB>4609</CARD_NUMB>
+<PACK_NUMB>3</PACK_NUMB>
+<FULLNAME>ОГБУЗ &quot;Молчановская районная больница&quot;</FULLNAME>
+<RELEASE_DATE>29.08.2025</RELEASE_DATE>
+<ISSUE_QUANTITY></ISSUE_QUANTITY>
+<IS_REALISED_MNEMO>Да</IS_REALISED_MNEMO>
+<GR_PRIV>930</GR_PRIV>
+<CAT_PRIV>930</CAT_PRIV>
+<REC_NUMB_SER_107NP></REC_NUMB_SER_107NP>
+<NSI>21.20.10.119-000034-1-00150-2000001482806</NSI>
+<REC_KIND>Бумажный</REC_KIND>
+<IS_SENT_MNEMO>Да</IS_SENT_MNEMO>
+<EMPLOYER_ID>4919771376</EMPLOYER_ID>
+<PROVISIONED_DATE></PROVISIONED_DATE>
+<RECIPE_SPECS_ID>25723330813</RECIPE_SPECS_ID>
+<ISSUE_DRUG></ISSUE_DRUG>
+<REC_KIND_ID>0</REC_KIND_ID>
+<DIVISION_ID>87151298</DIVISION_ID>
+<REC_NUMB_SER_88></REC_NUMB_SER_88>
+<REC_TYPE_ID>0</REC_TYPE_ID>
+<IS_SENT>1</IS_SENT>
+<PRIV_SIGN>2</PRIV_SIGN>
+<IS_DELETE>0</IS_DELETE>
+<PRINT_COUNT>1</PRINT_COUNT>
+<PERSMEDCARD_ID>105757930</PERSMEDCARD_ID>
+<IS_IMN>0</IS_IMN>
+<IS_REALISED>1</IS_REALISED>
+<MKB_NAME>Инсулиннезависимый сахарный диабет без осложнений</MKB_NAME>
+<VISIT_VK></VISIT_VK>
+<KEK_SIGN>0</KEK_SIGN>
+<KEK_NUMB></KEK_NUMB>
+<IS_REVOKED>0</IS_REVOKED>
+<KEK_DATE></KEK_DATE>
+<X_ROWNUM_>2</X_ROWNUM_>
+<X_POSITION_></X_POSITION_>
+</row>
+
+
+<info><rowcount>2</rowcount><rows>2</rows><page>0</page></info></DataSet>
