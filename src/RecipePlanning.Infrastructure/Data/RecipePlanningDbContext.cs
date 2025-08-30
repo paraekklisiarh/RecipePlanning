@@ -3,7 +3,7 @@ namespace RecipePlanning.Infrastructure.Data;
 /// <summary>
 ///     Основной контекст базы данных для системы планирования рецептов
 /// </summary>
-public class RecipePlanningDbContext : DbContext, IRecipePlanningDbContext
+public class RecipePlanningDbContext(DbContextOptions<RecipePlanningDbContext> options) : DbContext(options), IRecipePlanningDbContext
 {
     /// <summary>
     ///     Пациенты
@@ -39,10 +39,6 @@ public class RecipePlanningDbContext : DbContext, IRecipePlanningDbContext
     ///     Периоды обеспеченности
     /// </summary>
     public DbSet<CoveragePeriod> CoveragePeriods { get; set; } = null!;
-
-    public RecipePlanningDbContext(DbContextOptions<RecipePlanningDbContext> options) : base(options)
-    {
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

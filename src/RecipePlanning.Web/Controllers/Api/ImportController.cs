@@ -5,17 +5,8 @@ namespace RecipePlanning.Web.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class ImportController : ControllerBase
+public class ImportController(IImportService importService, ILogger<ImportController> logger) : ControllerBase
 {
-    private readonly IImportService _importService;
-    private readonly ILogger<ImportController> _logger;
-
-    public ImportController(IImportService importService, ILogger<ImportController> logger)
-    {
-        _importService = importService;
-        _logger = logger;
-    }
-
     /// <summary>
     ///     Импортировать данные из XML файла
     /// </summary>
@@ -35,7 +26,7 @@ public class ImportController : ControllerBase
             }
 
             await using Stream stream = file.OpenReadStream();
-            ImportResultDto result = await _importService.ImportXmlAsync(stream);
+            ImportResultDto result = await importService.ImportXmlAsync(stream);
 
             return Ok(ApiResultDto<ImportResultDto>.SuccessResult(result,
                 result.Success
@@ -44,7 +35,7 @@ public class ImportController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при импорте XML файла {FileName}", file?.FileName);
+            logger.LogError(ex, "Ошибка при импорте XML файла {FileName}", file?.FileName);
 
             return StatusCode(500,
                 ApiResultDto<ImportResultDto>.ErrorResult(
@@ -71,14 +62,14 @@ public class ImportController : ControllerBase
             }
 
             await using Stream stream = file.OpenReadStream();
-            ImportResultDto statistics = await _importService.ValidateXmlAsync(stream);
+            ImportResultDto statistics = await importService.ValidateXmlAsync(stream);
 
             return Ok(ApiResultDto<ImportResultDto>.SuccessResult(statistics,
                 "Файл валиден и готов к импорту"));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при валидации XML файла {FileName}", file?.FileName);
+            logger.LogError(ex, "Ошибка при валидации XML файла {FileName}", file?.FileName);
 
             return StatusCode(500,
                 ApiResultDto<ImportResultDto>.ErrorResult(

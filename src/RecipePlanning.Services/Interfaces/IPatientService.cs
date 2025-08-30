@@ -16,6 +16,11 @@ public interface IPatientService
     Task<PatientDto?> GetPatientByIdAsync(Guid id);
 
     /// <summary>
+    ///     Получить рецепты пациента
+    /// </summary>
+    Task<List<PrescriptionDto>> GetPatientPrescriptionsAsync(Guid patientId);
+
+    /// <summary>
     ///     Создать пациента
     /// </summary>
     Task<PatientDto> CreatePatientAsync(CreatePatientDto createDto);

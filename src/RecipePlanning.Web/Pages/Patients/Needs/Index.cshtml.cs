@@ -1,12 +1,12 @@
 namespace RecipePlanning.Web.Pages.Patients.Needs;
 
-public class IndexModel : PageModel
+public class IndexModel(
+    IPatientService patientService,
+    IPatientMedicationNeedService needService,
+    IMedicationService medicationService,
+    ILogger<IndexModel> logger)
+    : PageModel
 {
-    private readonly IPatientService _patientService;
-    private readonly IPatientMedicationNeedService _needService;
-    private readonly IMedicationService _medicationService;
-    private readonly ILogger<IndexModel> _logger;
-
     public PatientDto? Patient { get; set; }
     public List<PatientMedicationNeedDto> PatientNeeds { get; set; } = [];
     public List<MedicationDto> AvailableMedications { get; set; } = [];
@@ -15,24 +15,12 @@ public class IndexModel : PageModel
 
     [BindProperty] public UpdatePatientMedicationNeedDto UpdateNeedDto { get; set; } = new();
 
-    public IndexModel(
-        IPatientService patientService,
-        IPatientMedicationNeedService needService,
-        IMedicationService medicationService,
-        ILogger<IndexModel> logger)
-    {
-        _patientService = patientService;
-        _needService = needService;
-        _medicationService = medicationService;
-        _logger = logger;
-    }
-
     public async Task<IActionResult> OnGetAsync(Guid patientId)
     {
         try
         {
             // Получаем информацию о пациенте
-            Patient = await _patientService.GetPatientByIdAsync(patientId);
+            Patient = await patientService.GetPatientByIdAsync(patientId);
 
             if (Patient == null)
             {
@@ -40,11 +28,11 @@ public class IndexModel : PageModel
             }
 
             // Получаем потребности пациента
-            List<PatientMedicationNeedDto> needsResult = await _needService.GetPatientNeedsAsync(patientId);
+            List<PatientMedicationNeedDto> needsResult = await needService.GetPatientNeedsAsync(patientId);
             PatientNeeds = needsResult;
 
             // Получаем доступные препараты для добавления потребностей
-            PaginatedResultDto<MedicationDto> medicationsResult = await _medicationService.SearchMedicationsAsync(
+            PaginatedResultDto<MedicationDto> medicationsResult = await medicationService.SearchMedicationsAsync(
                 new MedicationSearchDto
                 {
                     PageSize = 1000,
@@ -55,7 +43,7 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при загрузке страницы потребностей пациента {PatientId}", patientId);
+            logger.LogError(ex, "Ошибка при загрузке страницы потребностей пациента {PatientId}", patientId);
 
             return NotFound();
         }
@@ -81,7 +69,7 @@ public class IndexModel : PageModel
             // Устанавливаем ID пациента из URL
             CreateNeedDto.PatientId = patientId;
 
-            await _needService.CreatePatientNeedAsync(CreateNeedDto);
+            await needService.CreatePatientNeedAsync(CreateNeedDto);
 
             TempData["SuccessMessage"] = "Потребность успешно добавлена";
 
@@ -101,7 +89,7 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при создании потребности для пациента {PatientId}", patientId);
+            logger.LogError(ex, "Ошибка при создании потребности для пациента {PatientId}", patientId);
             TempData["ErrorMessage"] = "Произошла ошибка при создании потребности";
 
             return RedirectToPage(new
@@ -128,7 +116,7 @@ public class IndexModel : PageModel
                 });
             }
 
-            PatientMedicationNeedDto? result = await _needService.UpdatePatientNeedAsync(patientId, needId, UpdateNeedDto);
+            PatientMedicationNeedDto? result = await needService.UpdatePatientNeedAsync(patientId, needId, UpdateNeedDto);
 
             if (result == null)
             {
@@ -158,7 +146,7 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при обновлении потребности {NeedId} для пациента {PatientId}", needId, patientId);
+            logger.LogError(ex, "Ошибка при обновлении потребности {NeedId} для пациента {PatientId}", needId, patientId);
             TempData["ErrorMessage"] = "Произошла ошибка при обновлении потребности";
 
             return RedirectToPage(new
@@ -175,7 +163,7 @@ public class IndexModel : PageModel
     {
         try
         {
-            bool success = await _needService.DeletePatientNeedAsync(patientId, needId);
+            bool success = await needService.DeletePatientNeedAsync(patientId, needId);
 
             if (!success)
             {
@@ -196,7 +184,7 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при удалении потребности {NeedId} для пациента {PatientId}", needId, patientId);
+            logger.LogError(ex, "Ошибка при удалении потребности {NeedId} для пациента {PatientId}", needId, patientId);
             TempData["ErrorMessage"] = "Произошла ошибка при удалении потребности";
 
             return RedirectToPage(new

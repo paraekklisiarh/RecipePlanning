@@ -5,17 +5,9 @@ namespace RecipePlanning.Web.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/patients/{patientId:guid}/needs")]
-public class PatientNeedsController : ControllerBase
+public class PatientNeedsController(IPatientMedicationNeedService needService, ILogger<PatientNeedsController> logger)
+    : ControllerBase
 {
-    private readonly IPatientMedicationNeedService _needService;
-    private readonly ILogger<PatientNeedsController> _logger;
-
-    public PatientNeedsController(IPatientMedicationNeedService needService, ILogger<PatientNeedsController> logger)
-    {
-        _needService = needService;
-        _logger = logger;
-    }
-
     /// <summary>
     ///     Получить потребности пациента в препаратах
     /// </summary>
@@ -24,13 +16,13 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            List<PatientMedicationNeedDto> needs = await _needService.GetPatientNeedsAsync(patientId);
+            List<PatientMedicationNeedDto> needs = await needService.GetPatientNeedsAsync(patientId);
 
             return Ok(ApiResultDto<List<PatientMedicationNeedDto>>.SuccessResult(needs));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при получении потребностей пациента с ID {PatientId}", patientId);
+            logger.LogError(ex, "Ошибка при получении потребностей пациента с ID {PatientId}", patientId);
 
             return StatusCode(500,
                 ApiResultDto<List<PatientMedicationNeedDto>>.ErrorResult(
@@ -46,7 +38,7 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            PatientMedicationNeedDto? need = await _needService.GetPatientNeedByIdAsync(patientId, needId);
+            PatientMedicationNeedDto? need = await needService.GetPatientNeedByIdAsync(patientId, needId);
             if (need == null)
             {
                 return NotFound(ApiResultDto<PatientMedicationNeedDto>.ErrorResult("Потребность не найдена"));
@@ -56,7 +48,7 @@ public class PatientNeedsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при получении потребности с ID {NeedId} для пациента {PatientId}", needId, patientId);
+            logger.LogError(ex, "Ошибка при получении потребности с ID {NeedId} для пациента {PatientId}", needId, patientId);
 
             return StatusCode(500,
                 ApiResultDto<PatientMedicationNeedDto>.ErrorResult(
@@ -80,7 +72,7 @@ public class PatientNeedsController : ControllerBase
                     "ID пациента в URL не совпадает с ID в данных"));
             }
 
-            PatientMedicationNeedDto need = await _needService.CreatePatientNeedAsync(createDto);
+            PatientMedicationNeedDto need = await needService.CreatePatientNeedAsync(createDto);
 
             return CreatedAtAction(nameof(GetPatientNeed),
                 new
@@ -96,7 +88,7 @@ public class PatientNeedsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при создании потребности для пациента {PatientId}", patientId);
+            logger.LogError(ex, "Ошибка при создании потребности для пациента {PatientId}", patientId);
 
             return StatusCode(500,
                 ApiResultDto<PatientMedicationNeedDto>.ErrorResult(
@@ -115,7 +107,7 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            PatientMedicationNeedDto? need = await _needService.UpdatePatientNeedAsync(patientId, needId, updateDto);
+            PatientMedicationNeedDto? need = await needService.UpdatePatientNeedAsync(patientId, needId, updateDto);
             if (need == null)
             {
                 return NotFound(ApiResultDto<PatientMedicationNeedDto>.ErrorResult("Потребность не найдена"));
@@ -129,7 +121,7 @@ public class PatientNeedsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при обновлении потребности {NeedId} для пациента {PatientId}", needId, patientId);
+            logger.LogError(ex, "Ошибка при обновлении потребности {NeedId} для пациента {PatientId}", needId, patientId);
 
             return StatusCode(500,
                 ApiResultDto<PatientMedicationNeedDto>.ErrorResult(
@@ -145,7 +137,7 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            bool success = await _needService.DeletePatientNeedAsync(patientId, needId);
+            bool success = await needService.DeletePatientNeedAsync(patientId, needId);
             if (!success)
             {
                 return NotFound(ApiResultDto.ErrorResult("Потребность не найдена"));
@@ -155,7 +147,7 @@ public class PatientNeedsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при удалении потребности {NeedId} для пациента {PatientId}", needId, patientId);
+            logger.LogError(ex, "Ошибка при удалении потребности {NeedId} для пациента {PatientId}", needId, patientId);
 
             return StatusCode(500,
                 ApiResultDto.ErrorResult(

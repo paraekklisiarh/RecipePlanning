@@ -240,6 +240,89 @@ public class PatientService(
     }
 
     /// <summary>
+    ///     Получить рецепты пациента
+    /// </summary>
+    public async Task<List<PrescriptionDto>> GetPatientPrescriptionsAsync(Guid patientId)
+    {
+        try
+        {
+            logger.LogInformation("Получение рецептов пациента: {PatientId}", patientId);
+
+            List<Prescription> prescriptions = await context.Prescriptions
+               .AsNoTracking()
+               .Include(p => p.Medication)
+               .Include(p => p.Doctor)
+               .Include(p => p.Privilege)
+               .Include(p => p.Patient)
+               .Where(p => p.PatientId == patientId)
+               .OrderByDescending(p => p.PrescriptionDate)
+               .ToListAsync();
+
+            if (prescriptions.Count == 0) return [];
+
+            List<PrescriptionDto> prescriptionDtos = [];
+            foreach (Prescription p in prescriptions)
+            {
+                PatientDto patient = new()
+                {
+                    Id = p.Patient.Id,
+                    FullName = p.Patient.FullName,
+                    CardNumber = p.Patient.CardNumber,
+                };
+
+                MedicationDto medication = new()
+                {
+                    Id = p.Medication.Id,
+                    Name = p.Medication.Name,
+                    Dose = p.Medication.Dose,
+                    DosageForm = p.Medication.DosageForm,
+                };
+
+                DoctorDto doctor = new()
+                {
+                    Id = p.Doctor!.Id,
+                    FullName = p.Doctor.FullName,
+                };
+
+                PrivilegeDto privilege = new()
+                {
+                    Id = p.Privilege!.Id,
+                    PrivilegeType = p.Privilege.PrivilegeType.ToString(),
+                    CategoryCode = p.Privilege.CategoryCode,
+                };
+
+                prescriptionDtos.Add(new PrescriptionDto
+                {
+                    Id = p.Id,
+                    PrescriptionNumber = p.PrescriptionNumber,
+                    PrescriptionDate = p.PrescriptionDate ?? DateTime.MinValue,
+                    ExpirationPeriod = p.ExpirationPeriod ?? 0,
+                    IsRealised = p.IsRealised,
+                    ReleaseDate = p.ReleaseDate,
+                    IsRevoked = p.IsRevoked,
+                    IsDeleted = p.IsDeleted,
+                    PackCount = p.PackCount ?? 0,
+                    PackNumber = p.PackNumber ?? 0,
+                    Patient = patient,
+                    Medication = medication,
+                    Doctor = doctor,
+                    Privilege = privilege,
+                });
+            }
+
+            logger.LogInformation("Получено {Count} рецептов для пациента {PatientId}", prescriptionDtos.Count, patientId);
+
+            return prescriptionDtos;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Ошибка при получении рецептов пациента: {PatientId}", patientId);
+
+            throw;
+        }
+    }
+
+    /// <summary>
     ///     Рассчитать дату окончания обеспеченности для препарата
     /// </summary>
     private static DateTime? CalculateCoverageEndDate(List<CoveragePeriod> coveragePeriods, Guid medicationId)

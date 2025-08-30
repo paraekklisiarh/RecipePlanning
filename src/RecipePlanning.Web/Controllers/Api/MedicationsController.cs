@@ -5,17 +5,9 @@ namespace RecipePlanning.Web.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class MedicationsController : ControllerBase
+public class MedicationsController(IMedicationService medicationService, ILogger<MedicationsController> logger)
+    : ControllerBase
 {
-    private readonly IMedicationService _medicationService;
-    private readonly ILogger<MedicationsController> _logger;
-
-    public MedicationsController(IMedicationService medicationService, ILogger<MedicationsController> logger)
-    {
-        _medicationService = medicationService;
-        _logger = logger;
-    }
-
     /// <summary>
     ///     Получить список препаратов с поиском и пагинацией
     /// </summary>
@@ -25,13 +17,13 @@ public class MedicationsController : ControllerBase
     {
         try
         {
-            PaginatedResultDto<MedicationDto> result = await _medicationService.SearchMedicationsAsync(searchDto);
+            PaginatedResultDto<MedicationDto> result = await medicationService.SearchMedicationsAsync(searchDto);
 
             return Ok(ApiResultDto<PaginatedResultDto<MedicationDto>>.SuccessResult(result));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при получении списка препаратов");
+            logger.LogError(ex, "Ошибка при получении списка препаратов");
 
             return StatusCode(500,
                 ApiResultDto<PaginatedResultDto<MedicationDto>>.ErrorResult(
@@ -47,7 +39,7 @@ public class MedicationsController : ControllerBase
     {
         try
         {
-            MedicationDto? medication = await _medicationService.GetMedicationByIdAsync(id);
+            MedicationDto? medication = await medicationService.GetMedicationByIdAsync(id);
             if (medication == null)
             {
                 return NotFound(ApiResultDto<MedicationDto>.ErrorResult("Препарат не найден"));
@@ -57,7 +49,7 @@ public class MedicationsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при получении препарата с ID {MedicationId}", id);
+            logger.LogError(ex, "Ошибка при получении препарата с ID {MedicationId}", id);
 
             return StatusCode(500,
                 ApiResultDto<MedicationDto>.ErrorResult(

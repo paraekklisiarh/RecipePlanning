@@ -1,28 +1,19 @@
 namespace RecipePlanning.Web.Pages.Import;
 
-public class IndexModel : PageModel
+public class IndexModel(IImportService importService, ILogger<IndexModel> logger) : PageModel
 {
-    private readonly IImportService _importService;
-    private readonly ILogger<IndexModel> _logger;
-
     public ImportResultDto? ImportResult { get; set; }
     public ImportStatisticsDto? Statistics { get; set; }
-
-    public IndexModel(IImportService importService, ILogger<IndexModel> logger)
-    {
-        _importService = importService;
-        _logger = logger;
-    }
 
     public async Task OnGetAsync()
     {
         try
         {
-            Statistics = await _importService.GetImportStatisticsAsync();
+            Statistics = await importService.GetImportStatisticsAsync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при загрузке статистики импорта");
+            logger.LogError(ex, "Ошибка при загрузке статистики импорта");
             // В случае ошибки показываем пустую статистику
             Statistics = new ImportStatisticsDto();
         }
@@ -53,40 +44,40 @@ public class IndexModel : PageModel
 
         try
         {
-            _logger.LogInformation("Начало импорта файла {FileName}, validateOnly: {ValidateOnly}", xmlFile.FileName, validateOnly);
+            logger.LogInformation("Начало импорта файла {FileName}, validateOnly: {ValidateOnly}", xmlFile.FileName, validateOnly);
 
             await using Stream stream = xmlFile.OpenReadStream();
 
             if (validateOnly)
             {
-                ImportResult = await _importService.ValidateXmlAsync(stream);
+                ImportResult = await importService.ValidateXmlAsync(stream);
                 TempData["SuccessMessage"] = "Валидация завершена";
-                _logger.LogInformation("Валидация файла {FileName} завершена", xmlFile.FileName);
+                logger.LogInformation("Валидация файла {FileName} завершена", xmlFile.FileName);
             }
             else
             {
-                ImportResult = await _importService.ImportXmlAsync(stream);
+                ImportResult = await importService.ImportXmlAsync(stream);
 
                 if (ImportResult.Success)
                 {
                     TempData["SuccessMessage"] = $"Импорт завершен успешно. Обработано {ImportResult.ProcessedCount} записей";
-                    _logger.LogInformation("Импорт файла {FileName} завершен успешно. Обработано {ProcessedCount} записей",
+                    logger.LogInformation("Импорт файла {FileName} завершен успешно. Обработано {ProcessedCount} записей",
                         xmlFile.FileName,
                         ImportResult.ProcessedCount);
                 }
                 else
                 {
                     TempData["ErrorMessage"] = $"Ошибка импорта: {ImportResult.Message}";
-                    _logger.LogWarning("Ошибка импорта файла {FileName}: {Message}", xmlFile.FileName, ImportResult.Message);
+                    logger.LogWarning("Ошибка импорта файла {FileName}: {Message}", xmlFile.FileName, ImportResult.Message);
                 }
             }
 
             // Обновляем статистику
-            Statistics = await _importService.GetImportStatisticsAsync();
+            Statistics = await importService.GetImportStatisticsAsync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при импорте файла {FileName}", xmlFile.FileName);
+            logger.LogError(ex, "Ошибка при импорте файла {FileName}", xmlFile.FileName);
             TempData["ErrorMessage"] = $"Произошла ошибка: {ex.Message}";
         }
 
@@ -98,7 +89,7 @@ public class IndexModel : PageModel
     /// </summary>
     public IActionResult OnPostClearForm()
     {
-        _logger.LogInformation("Очистка формы импорта");
+        logger.LogInformation("Очистка формы импорта");
 
         // Очищаем результаты импорта
         ImportResult = null;

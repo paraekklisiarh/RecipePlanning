@@ -49,7 +49,7 @@ public record PatientDto
     /// <summary>
     ///     Льготы пациента
     /// </summary>
-    public required List<PatientPrivilegeDto> Privileges { get; init; }
+    public List<PatientPrivilegeDto> Privileges { get; init; } = [];
 }
 
 /// <summary>

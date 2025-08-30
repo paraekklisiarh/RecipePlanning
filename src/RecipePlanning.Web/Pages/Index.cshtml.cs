@@ -1,26 +1,19 @@
 namespace RecipePlanning.Web.Pages;
 
-public class IndexModel : PageModel
+public class IndexModel(IImportService importService, IPatientService patientService, IMedicationService medicationService)
+    : PageModel
 {
-    private readonly IImportService _importService;
-    private readonly IPatientService _patientService;
-    private readonly IMedicationService _medicationService;
+    private readonly IPatientService _patientService = patientService;
+    private readonly IMedicationService _medicationService = medicationService;
 
     public DashboardStatistics Statistics { get; set; } = new();
-
-    public IndexModel(IImportService importService, IPatientService patientService, IMedicationService medicationService)
-    {
-        _importService = importService;
-        _patientService = patientService;
-        _medicationService = medicationService;
-    }
 
     public async Task OnGetAsync()
     {
         try
         {
             // Получаем статистику импорта
-            ImportStatisticsDto importStats = await _importService.GetImportStatisticsAsync();
+            ImportStatisticsDto importStats = await importService.GetImportStatisticsAsync();
 
             Statistics = new DashboardStatistics
             {

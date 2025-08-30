@@ -29,9 +29,7 @@
         <a asp-page="Needs/Index" asp-route-patientId="@Model.Patient?.Id" class="btn btn-warning">
             <i class="fas fa-list"></i> Потребности
         </a>
-        <a asp-page="Coverage/Index" asp-route-patientId="@Model.Patient?.Id" class="btn btn-info">
-            <i class="fas fa-chart-bar"></i> Обеспеченность
-        </a>
+
         <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNeedModal">
             <i class="fas fa-plus"></i> Добавить потребность
         </button>
@@ -199,6 +197,51 @@
             </div>
         </div>
     </div>
+
+    <!-- Таблица выданных рецептов -->
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5>Выданные рецепты</h5>
+        </div>
+        <div class="card-body">
+            <div id="prescriptionsLoading" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <p class="mt-2">Загрузка рецептов...</p>
+            </div>
+            <div id="prescriptionsContent" style="display: none;">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>Номер рецепта</th>
+                            <th>Дата выписки</th>
+                            <th>Препарат</th>
+                            <th>Врач</th>
+                            <th>Льгота</th>
+                            <th title="Количество выданных доз препарата">Количество доз</th>
+                            <th title="Количество выданных упаковок">Количество упаковок</th>
+                            <th title="Срок действия рецепта в днях">Срок действия</th>
+                            <th>Статус</th>
+                            <th>Дата выдачи</th>
+                        </tr>
+                        </thead>
+                        <tbody id="prescriptionsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noPrescriptions" class="alert alert-info" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    У пациента нет выданных рецептов.
+                </div>
+            </div>
+            <div id="prescriptionsError" class="alert alert-danger" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorMessage">Ошибка при загрузке рецептов</span>
+            </div>
+        </div>
+    </div>
 }
 else
 {
@@ -276,5 +319,110 @@ else
             document.getElementById('CreateNeedDto_MedicationId').value = medicationId;
             new bootstrap.Modal(document.getElementById('addNeedModal')).show();
         }
+
+        // Асинхронная загрузка рецептов пациента
+        async function loadPatientPrescriptions(patientId) {
+            try {
+                const response = await fetch(`/api/patientprescriptions/${patientId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    displayPrescriptions(result.data);
+                } else {
+                    showPrescriptionsError(result.message || 'Ошибка при загрузке рецептов');
+                }
+            } catch (error) {
+                console.error('Error loading prescriptions:', error);
+                showPrescriptionsError('Произошла ошибка при загрузке рецептов');
+            }
+        }
+
+        // Отображение рецептов в таблице
+        function displayPrescriptions(prescriptions) {
+            const tableBody = document.getElementById('prescriptionsTableBody');
+            const noPrescriptions = document.getElementById('noPrescriptions');
+            const prescriptionsContent = document.getElementById('prescriptionsContent');
+
+            if (prescriptions.length === 0) {
+                noPrescriptions.style.display = 'block';
+                prescriptionsContent.style.display = 'block';
+                return;
+            }
+
+            tableBody.innerHTML = prescriptions.map(prescription => `
+                <tr>
+                    <td>${prescription.prescriptionNumber}</td>
+                    <td>${formatDate(prescription.prescriptionDate)}</td>
+                    <td>
+                        <strong>${prescription.medication.name}</strong><br/>
+                        <small class="text-muted">${prescription.medication.dose}, ${prescription.medication.dosageForm}</small>
+                    </td>
+                    <td>${prescription.doctor.fullName || 'Не указан'}</td>
+                    <td>
+                        ${prescription.privilege.privilegeType ? 
+                            `<span class="badge bg-primary">${prescription.privilege.privilegeType}</span><br/>
+                             <small class="text-muted">Код: ${prescription.privilege.categoryCode}</small>` : 
+                            '<span class="text-muted">Не указана</span>'}
+                    </td>
+                    <td>
+                        <span class="badge bg-info" title="Количество выданных доз">${prescription.packCount}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary" title="Количество выданных упаковок">${prescription.packNumber}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-warning" title="Срок действия рецепта">${prescription.expirationPeriod} дн.</span>
+                    </td>
+                    <td>
+                        ${getPrescriptionStatus(prescription)}
+                    </td>
+                    <td>${prescription.releaseDate ? formatDate(prescription.releaseDate) : '<span class="text-muted">Не выдавался</span>'}</td>
+                </tr>
+            `).join('');
+
+            prescriptionsContent.style.display = 'block';
+        }
+
+        // Получение статуса рецепта
+        function getPrescriptionStatus(prescription) {
+            if (prescription.isRevoked) {
+                return '<span class="badge bg-danger">Отозван</span>';
+            }
+            if (prescription.isDeleted) {
+                return '<span class="badge bg-secondary">Удален</span>';
+            }
+            if (prescription.isRealised) {
+                return '<span class="badge bg-success">Выдан</span>';
+            }
+            return '<span class="badge bg-warning">Активен</span>';
+        }
+
+        // Форматирование даты
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU');
+        }
+
+        // Показать ошибку загрузки рецептов
+        function showPrescriptionsError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('prescriptionsError').style.display = 'block';
+        }
+
+        // Скрыть индикатор загрузки
+        function hidePrescriptionsLoading() {
+            document.getElementById('prescriptionsLoading').style.display = 'none';
+        }
+
+        // Загрузка рецептов при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            const patientId = '@Model.Patient?.Id';
+            if (patientId) {
+                loadPatientPrescriptions(patientId).finally(() => {
+                    hidePrescriptionsLoading();
+                });
+            }
+        });
     </script>
 }

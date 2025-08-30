@@ -5,17 +5,8 @@ namespace RecipePlanning.Web.Controllers.Api;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class PatientsController : ControllerBase
+public class PatientsController(IPatientService patientService, ILogger<PatientsController> logger) : ControllerBase
 {
-    private readonly IPatientService _patientService;
-    private readonly ILogger<PatientsController> _logger;
-
-    public PatientsController(IPatientService patientService, ILogger<PatientsController> logger)
-    {
-        _patientService = patientService;
-        _logger = logger;
-    }
-
     /// <summary>
     ///     Получить список пациентов с поиском и пагинацией
     /// </summary>
@@ -25,13 +16,13 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            PaginatedResultDto<PatientDto> result = await _patientService.SearchPatientsAsync(searchDto);
+            PaginatedResultDto<PatientDto> result = await patientService.SearchPatientsAsync(searchDto);
 
             return Ok(ApiResultDto<PaginatedResultDto<PatientDto>>.SuccessResult(result));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при получении списка пациентов");
+            logger.LogError(ex, "Ошибка при получении списка пациентов");
 
             return StatusCode(500,
                 ApiResultDto<PaginatedResultDto<PatientDto>>.ErrorResult(
@@ -47,7 +38,7 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            PatientDto? patient = await _patientService.GetPatientByIdAsync(id);
+            PatientDto? patient = await patientService.GetPatientByIdAsync(id);
             if (patient == null)
             {
                 return NotFound(ApiResultDto<PatientDto>.ErrorResult("Пациент не найден"));
@@ -57,7 +48,7 @@ public class PatientsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при получении пациента с ID {PatientId}", id);
+            logger.LogError(ex, "Ошибка при получении пациента с ID {PatientId}", id);
 
             return StatusCode(500,
                 ApiResultDto<PatientDto>.ErrorResult(
@@ -74,7 +65,7 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            PatientDto patient = await _patientService.CreatePatientAsync(createDto);
+            PatientDto patient = await patientService.CreatePatientAsync(createDto);
 
             return CreatedAtAction(nameof(GetPatient),
                 new
@@ -89,7 +80,7 @@ public class PatientsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при создании пациента");
+            logger.LogError(ex, "Ошибка при создании пациента");
 
             return StatusCode(500,
                 ApiResultDto<PatientDto>.ErrorResult(
@@ -105,7 +96,7 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            bool success = await _patientService.DeletePatientAsync(id);
+            bool success = await patientService.DeletePatientAsync(id);
             if (!success)
             {
                 return NotFound(ApiResultDto.ErrorResult("Пациент не найден"));
@@ -115,7 +106,7 @@ public class PatientsController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при удалении пациента с ID {PatientId}", id);
+            logger.LogError(ex, "Ошибка при удалении пациента с ID {PatientId}", id);
 
             return StatusCode(500,
                 ApiResultDto.ErrorResult(

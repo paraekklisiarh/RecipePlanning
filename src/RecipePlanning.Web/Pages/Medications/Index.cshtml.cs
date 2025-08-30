@@ -1,20 +1,11 @@
 namespace RecipePlanning.Web.Pages.Medications;
 
-public class IndexModel : PageModel
+public class IndexModel(IMedicationService medicationService, ILogger<IndexModel> logger) : PageModel
 {
-    private readonly IMedicationService _medicationService;
-    private readonly ILogger<IndexModel> _logger;
-
     public List<MedicationDto> Medications { get; set; } = new();
     public PaginationDto Pagination { get; set; } = new();
     public MedicationSearchDto SearchDto { get; set; } = new();
     public int MedicationsCount { get; set; }
-
-    public IndexModel(IMedicationService medicationService, ILogger<IndexModel> logger)
-    {
-        _medicationService = medicationService;
-        _logger = logger;
-    }
 
     public async Task OnGetAsync(string? searchTerm, int page = 1, int pageSize = 10)
     {
@@ -27,14 +18,14 @@ public class IndexModel : PageModel
 
         try
         {
-            PaginatedResultDto<MedicationDto> result = await _medicationService.SearchMedicationsAsync(SearchDto);
+            PaginatedResultDto<MedicationDto> result = await medicationService.SearchMedicationsAsync(SearchDto);
             Medications = result.Items.ToList();
             Pagination = result.Pagination;
             MedicationsCount = result.Pagination.TotalCount;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при загрузке списка препаратов");
+            logger.LogError(ex, "Ошибка при загрузке списка препаратов");
             // В случае ошибки показываем пустой список
             Medications = new List<MedicationDto>();
             Pagination = new PaginationDto();
@@ -56,7 +47,7 @@ public class IndexModel : PageModel
                 PageSize = pageSize,
             };
 
-            PaginatedResultDto<MedicationDto> result = await _medicationService.SearchMedicationsAsync(SearchDto);
+            PaginatedResultDto<MedicationDto> result = await medicationService.SearchMedicationsAsync(SearchDto);
             Medications = result.Items.ToList();
             Pagination = result.Pagination;
             MedicationsCount = result.Pagination.TotalCount;
@@ -65,7 +56,7 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при изменении размера страницы");
+            logger.LogError(ex, "Ошибка при изменении размера страницы");
 
             return Page();
         }

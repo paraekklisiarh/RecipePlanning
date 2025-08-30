@@ -1,34 +1,22 @@
 namespace RecipePlanning.Web.Pages.Patients;
 
-public class DetailsModel : PageModel
+public class DetailsModel(
+    IPatientService patientService,
+    IPatientMedicationNeedService needService,
+    IMedicationService medicationService,
+    ILogger<DetailsModel> logger)
+    : PageModel
 {
-    private readonly IPatientService _patientService;
-    private readonly IPatientMedicationNeedService _needService;
-    private readonly IMedicationService _medicationService;
-    private readonly ILogger<DetailsModel> _logger;
-
     public PatientDto? Patient { get; set; }
     public List<MedicationDto> AvailableMedications { get; set; } = [];
 
     [BindProperty] public CreatePatientMedicationNeedDto CreateNeedDto { get; set; } = new();
 
-    public DetailsModel(
-        IPatientService patientService,
-        IPatientMedicationNeedService needService,
-        IMedicationService medicationService,
-        ILogger<DetailsModel> logger)
-    {
-        _patientService = patientService;
-        _needService = needService;
-        _medicationService = medicationService;
-        _logger = logger;
-    }
-
     public async Task<IActionResult> OnGetAsync(Guid id)
     {
         try
         {
-            Patient = await _patientService.GetPatientByIdAsync(id);
+            Patient = await patientService.GetPatientByIdAsync(id);
 
             if (Patient == null)
             {
@@ -36,7 +24,7 @@ public class DetailsModel : PageModel
             }
 
             // Получаем доступные препараты для добавления потребностей
-            PaginatedResultDto<MedicationDto> medicationsResult = await _medicationService.SearchMedicationsAsync(
+            PaginatedResultDto<MedicationDto> medicationsResult = await medicationService.SearchMedicationsAsync(
                 new MedicationSearchDto
                 {
                     PageSize = 1000,
@@ -47,7 +35,7 @@ public class DetailsModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при загрузке деталей пациента {PatientId}", id);
+            logger.LogError(ex, "Ошибка при загрузке деталей пациента {PatientId}", id);
 
             return NotFound();
         }
@@ -73,7 +61,7 @@ public class DetailsModel : PageModel
             // Устанавливаем ID пациента из URL
             CreateNeedDto.PatientId = id;
 
-            await _needService.CreatePatientNeedAsync(CreateNeedDto);
+            await needService.CreatePatientNeedAsync(CreateNeedDto);
 
             TempData["SuccessMessage"] = "Потребность успешно добавлена";
 
@@ -93,7 +81,7 @@ public class DetailsModel : PageModel
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ошибка при создании потребности для пациента {PatientId}", id);
+            logger.LogError(ex, "Ошибка при создании потребности для пациента {PatientId}", id);
             TempData["ErrorMessage"] = "Произошла ошибка при создании потребности";
 
             return RedirectToPage(new

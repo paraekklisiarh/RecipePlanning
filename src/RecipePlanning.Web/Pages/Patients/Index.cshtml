@@ -100,10 +100,7 @@
                                        class="btn btn-outline-warning" title="Потребности">
                                         <i class="fas fa-list"></i>
                                     </a>
-                                    <a asp-page="Coverage/Index" asp-route-patientId="@patient.Id"
-                                       class="btn btn-outline-info" title="Обеспеченность">
-                                        <i class="fas fa-chart-bar"></i>
-                                    </a>
+
                                     <form method="post" asp-page-handler="Delete" asp-route-id="@patient.Id"
                                           style="display: inline;"
                                           onsubmit="return confirm('Вы уверены, что хотите удалить пациента @patient.FullName?')">
