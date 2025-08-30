@@ -1,0 +1,51 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionItems", "SolutionItems", "{3F7CF520-AA2F-4F14-B452-3B15CF97F999}"
+	ProjectSection(SolutionItems) = preProject
+		docker-compose.yml = docker-compose.yml
+		external_data.xml = external_data.xml
+		implementation-requirements.md = implementation-requirements.md
+		README.md = README.md
+		requirements.md = requirements.md
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecipePlanning.Web", "src\RecipePlanning.Web\RecipePlanning.Web.csproj", "{02FD2260-D40A-4244-AA83-93AFE43CEB82}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecipePlanning.Infrastructure", "src\RecipePlanning.Infrastructure\RecipePlanning.Infrastructure.csproj", "{F965FF02-2D1C-4DA3-9859-D8A73DA57E5D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecipePlanning.Core", "src\RecipePlanning.Core\RecipePlanning.Core.csproj", "{607B0198-AFA3-44D3-8027-7DD266816F55}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RecipePlanning.Services", "src\RecipePlanning.Services\RecipePlanning.Services.csproj", "{1E432B22-65C9-4122-A698-F38809ABA18F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{02FD2260-D40A-4244-AA83-93AFE43CEB82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{02FD2260-D40A-4244-AA83-93AFE43CEB82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{02FD2260-D40A-4244-AA83-93AFE43CEB82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{02FD2260-D40A-4244-AA83-93AFE43CEB82}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F965FF02-2D1C-4DA3-9859-D8A73DA57E5D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F965FF02-2D1C-4DA3-9859-D8A73DA57E5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F965FF02-2D1C-4DA3-9859-D8A73DA57E5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F965FF02-2D1C-4DA3-9859-D8A73DA57E5D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{607B0198-AFA3-44D3-8027-7DD266816F55}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{607B0198-AFA3-44D3-8027-7DD266816F55}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{607B0198-AFA3-44D3-8027-7DD266816F55}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{607B0198-AFA3-44D3-8027-7DD266816F55}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1E432B22-65C9-4122-A698-F38809ABA18F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E432B22-65C9-4122-A698-F38809ABA18F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E432B22-65C9-4122-A698-F38809ABA18F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1E432B22-65C9-4122-A698-F38809ABA18F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E5F6G7H8-I9J0-1234-EF01-567890123456}
+	EndGlobalSection
+EndGlobal

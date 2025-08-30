@@ -1,0 +1,219 @@
+@page
+@model RecipePlanning.Web.Pages.Import.IndexModel
+@{
+    ViewData["Title"] = "Импорт данных";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Импорт данных</h2>
+    <a asp-page="/Index" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> На главную
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Загрузка XML файла</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="importForm">
+                    <div class="mb-3">
+                        <label for="xmlFile" class="form-label">Выберите XML файл с данными рецептов</label>
+                        <input type="file" class="form-control" id="xmlFile" name="xmlFile" accept=".xml" required/>
+                        <div class="form-text">
+                            Поддерживаются только XML файлы. Максимальный размер: 10 МБ.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="validateOnly" name="validateOnly"/>
+                            <label class="form-check-label" for="validateOnly">
+                                Только проверить структуру файла (без импорта)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-upload"></i> Загрузить
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
+                            <i class="fas fa-times"></i> Очистить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (Model.ImportResult != null)
+        {
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Результат импорта</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-6">Обработано записей:</dt>
+                                <dd class="col-sm-6">@Model.ImportResult.ProcessedCount</dd>
+
+                                <dt class="col-sm-6">Создано записей:</dt>
+                                <dd class="col-sm-6">@Model.ImportResult.CreatedCount</dd>
+
+                                <dt class="col-sm-6">Обновлено записей:</dt>
+                                <dd class="col-sm-6">@Model.ImportResult.UpdatedCount</dd>
+
+                                <dt class="col-sm-6">Пропущено записей:</dt>
+                                <dd class="col-sm-6">@Model.ImportResult.SkippedCount</dd>
+
+                                <dt class="col-sm-6">Время выполнения:</dt>
+                                <dd class="col-sm-6">@Model.ImportResult.ExecutionTime.TotalSeconds.ToString("F2") сек</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert @(Model.ImportResult.Success
+                                                  ? "alert-success"
+                                                  : "alert-warning")">
+                                <i class="fas @(Model.ImportResult.Success
+                                                  ? "fa-check-circle"
+                                                  : "fa-exclamation-triangle")"></i>
+                                @Model.ImportResult.Message
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.ImportResult.Errors.Any())
+                    {
+                        <div class="mt-3">
+                            <h6>Ошибки импорта:</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                    <tr>
+                                        <th>Строка</th>
+                                        <th>Тип ошибки</th>
+                                        <th>Сообщение</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @foreach (var error in Model.ImportResult.Errors.Take(10))
+                                    {
+                                        <tr>
+                                            <td>@error.RowNumber</td>
+                                            <td>@error.ErrorType</td>
+                                            <td>@error.Message</td>
+                                        </tr>
+                                    }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if (Model.ImportResult.Errors.Count > 10)
+                            {
+                                <p class="text-muted">Показано только первые 10 ошибок
+                                    из @Model.ImportResult.Errors.Count</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Статистика системы</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Statistics != null)
+                {
+                    <dl class="row">
+                        <dt class="col-sm-6">Пациентов:</dt>
+                        <dd class="col-sm-6">@Model.Statistics.UniquePatients</dd>
+
+                        <dt class="col-sm-6">Препаратов:</dt>
+                        <dd class="col-sm-6">@Model.Statistics.UniqueMedications</dd>
+
+                        <dt class="col-sm-6">Врачей:</dt>
+                        <dd class="col-sm-6">@Model.Statistics.UniqueDoctors</dd>
+
+                        <dt class="col-sm-6">Льгот:</dt>
+                        <dd class="col-sm-6">@Model.Statistics.UniquePrivileges</dd>
+
+                        <dt class="col-sm-6">Активных рецептов:</dt>
+                        <dd class="col-sm-6">@Model.Statistics.ActivePrescriptions</dd>
+
+                        <dt class="col-sm-6">Выданных препаратов:</dt>
+                        <dd class="col-sm-6">@Model.Statistics.RealisedPrescriptions</dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="text-muted">Статистика недоступна</p>
+                }
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Информация</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    Импорт обновляет существующие записи и добавляет новые.
+                </p>
+                <p class="text-muted">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Отозванные рецепты (IS_REVOKED = 1) игнорируются.
+                </p>
+                <p class="text-muted">
+                    <i class="fas fa-clock"></i>
+                    Обеспеченность рассчитывается только для выданных препаратов.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function clearForm() {
+            document.getElementById('xmlFile').value = '';
+            document.getElementById('validateOnly').checked = false;
+        }
+        
+        document.getElementById('importForm').addEventListener('submit', function() {
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Загрузка...';
+            submitBtn.disabled = true;
+            
+            // Восстанавливаем кнопку через 30 секунд на случай ошибки
+            setTimeout(function() {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 30000);
+        });
+    </script>
+}

@@ -1,0 +1,354 @@
+@page "{patientId:guid}"
+@model RecipePlanning.Web.Pages.Patients.Needs.IndexModel
+@{
+    ViewData["Title"] = $"Потребности пациента: {Model.Patient?.FullName}";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Потребности пациента: @Model.Patient?.FullName</h2>
+    <div class="btn-group">
+        <a asp-page="/Patients/Details" asp-route-id="@Model.Patient?.Id" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Назад к пациенту
+        </a>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addNeedModal">
+            <i class="fas fa-plus"></i> Добавить потребность
+        </button>
+    </div>
+</div>
+
+@if (Model.Patient != null)
+{
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Информация о пациенте</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">ФИО:</dt>
+                        <dd class="col-sm-8">@Model.Patient.FullName</dd>
+
+                        <dt class="col-sm-4">Номер карты:</dt>
+                        <dd class="col-sm-8">@Model.Patient.CardNumber</dd>
+
+                        <dt class="col-sm-4">Потребности:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-warning">@Model.PatientNeeds.Count</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Потребности в препаратах</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.PatientNeeds.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                <tr>
+                                    <th>Препарат</th>
+                                    <th>Суточная потребность</th>
+                                    <th>Тип потребности</th>
+                                    <th>Интервал (дни)</th>
+                                    <th>Действия</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var need in Model.PatientNeeds)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@need.Medication.Name</strong><br/>
+                                            <small class="text-muted">
+                                                @need.Medication.Dose, @need.Medication.DosageForm
+                                            </small>
+                                        </td>
+                                        <td>@need.DailyNeed</td>
+                                        <td>
+                                            @{
+                                                string needTypeText = need.NeedType switch
+                                                {
+                                                    NeedType.Daily => "Ежедневно",
+                                                    NeedType.Interval => "По интервалу",
+                                                    _ => need.NeedType.ToString(),
+                                                };
+                                            }
+                                            <span class="badge bg-info">@needTypeText</span>
+                                        </td>
+                                        <td>
+                                            @if (need.DaysInterval.HasValue)
+                                            {
+                                                <span>@need.DaysInterval</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-primary"
+                                                        onclick="editNeed('@need.Id', '@need.Medication.Name', @need.DailyNeed, '@need.NeedType', @(need.DaysInterval ?? 0))"
+                                                        title="Редактировать">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger"
+                                                        onclick="deleteNeed('@need.Id', '@need.Medication.Name')"
+                                                        title="Удалить">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            У пациента нет заданных потребностей в препаратах.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i>
+        Пациент не найден.
+    </div>
+}
+
+<!-- Модальное окно добавления потребности -->
+<div class="modal fade" id="addNeedModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить потребность</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addNeedForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="medicationId" class="form-label">Препарат *</label>
+                        <select class="form-select" id="medicationId" name="medicationId" required>
+                            <option value="">Выберите препарат</option>
+                            @foreach (var medication in Model.AvailableMedications)
+                            {
+                                <option
+                                    value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="dailyNeed" class="form-label">Суточная потребность *</label>
+                        <input type="number" class="form-control" id="dailyNeed" name="dailyNeed"
+                               step="0.01" min="0" required/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="needType" class="form-label">Тип потребности *</label>
+                        <select class="form-select" id="needType" name="needType" required>
+                            <option value="Daily">Ежедневно</option>
+                            <option value="Weekly">Еженедельно</option>
+                            <option value="Interval">По интервалу</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="intervalGroup" style="display: none;">
+                        <label for="daysInterval" class="form-label">Интервал (дни)</label>
+                        <input type="number" class="form-control" id="daysInterval" name="daysInterval"
+                               min="1" value="1"/>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования потребности -->
+<div class="modal fade" id="editNeedModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Редактировать потребность</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editNeedForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editNeedId" name="needId"/>
+
+                    <div class="mb-3">
+                        <label for="editDailyNeed" class="form-label">Суточная потребность *</label>
+                        <input type="number" class="form-control" id="editDailyNeed" name="dailyNeed"
+                               step="0.01" min="0" required/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editNeedType" class="form-label">Тип потребности *</label>
+                        <select class="form-select" id="editNeedType" name="needType" required>
+                            <option value="Daily">Ежедневно</option>
+                            <option value="Weekly">Еженедельно</option>
+                            <option value="Interval">По интервалу</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="editIntervalGroup" style="display: none;">
+                        <label for="editDaysInterval" class="form-label">Интервал (дни)</label>
+                        <input type="number" class="form-control" id="editDaysInterval" name="daysInterval"
+                               min="1" value="1"/>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Показать/скрыть поле интервала при изменении типа потребности
+        document.getElementById('needType').addEventListener('change', function() {
+            const intervalGroup = document.getElementById('intervalGroup');
+            intervalGroup.style.display = this.value === 'Interval' ? 'block' : 'none';
+        });
+        
+        document.getElementById('editNeedType').addEventListener('change', function() {
+            const intervalGroup = document.getElementById('editIntervalGroup');
+            intervalGroup.style.display = this.value === 'Interval' ? 'block' : 'none';
+        });
+        
+        // Добавление потребности
+        document.getElementById('addNeedForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                patientId: '@Model.Patient?.Id',
+                medicationId: formData.get('medicationId'),
+                dailyNeed: parseFloat(formData.get('dailyNeed')),
+                needType: formData.get('needType'),
+                daysInterval: formData.get('needType') === 'Interval' ? parseInt(formData.get('daysInterval')) : null
+            };
+            
+            fetch('/api/patient-needs', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Ошибка при добавлении потребности: ' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Произошла ошибка при добавлении потребности');
+            });
+        });
+        
+        // Редактирование потребности
+        function editNeed(needId, medicationName, dailyNeed, needType, daysInterval) {
+            document.getElementById('editNeedId').value = needId;
+            document.getElementById('editDailyNeed').value = dailyNeed;
+            document.getElementById('editNeedType').value = needType;
+            document.getElementById('editDaysInterval').value = daysInterval;
+            
+            const intervalGroup = document.getElementById('editIntervalGroup');
+            intervalGroup.style.display = needType === 'Interval' ? 'block' : 'none';
+            
+            new bootstrap.Modal(document.getElementById('editNeedModal')).show();
+        }
+        
+        document.getElementById('editNeedForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                dailyNeed: parseFloat(formData.get('dailyNeed')),
+                needType: formData.get('needType'),
+                daysInterval: formData.get('needType') === 'Interval' ? parseInt(formData.get('daysInterval')) : null
+            };
+            
+            const needId = formData.get('needId');
+            
+            fetch(`/api/patient-needs/${needId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Ошибка при обновлении потребности: ' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Произошла ошибка при обновлении потребности');
+            });
+        });
+        
+        // Удаление потребности
+        function deleteNeed(needId, medicationName) {
+            if (confirm(`Вы уверены, что хотите удалить потребность в препарате "${medicationName}"?`)) {
+                fetch(`/api/patient-needs/${needId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Ошибка при удалении потребности: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Произошла ошибка при удалении потребности');
+                });
+            }
+        }
+    </script>
+}

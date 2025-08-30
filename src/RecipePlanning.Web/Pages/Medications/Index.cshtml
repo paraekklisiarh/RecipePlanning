@@ -1,0 +1,135 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Препараты";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Справочник препаратов</h2>
+    <div>
+        <span class="text-muted">Всего препаратов: @Model.MedicationsCount</span>
+    </div>
+</div>
+
+@if (Model.Medications.Any())
+{
+    <div class="card">
+        <div class="card-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <form method="get" class="d-flex">
+                        <input type="text" name="searchTerm" class="form-control me-2" 
+                               placeholder="Поиск по названию препарата..." 
+                               value="@Model.SearchDto.SearchTerm">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-6 text-end">
+                    <select name="pageSize" class="form-select d-inline-block w-auto" onchange="this.form.submit()">
+                        <option value="10" selected="@(Model.SearchDto.PageSize == 10)">10</option>
+                        <option value="25" selected="@(Model.SearchDto.PageSize == 25)">25</option>
+                        <option value="50" selected="@(Model.SearchDto.PageSize == 50)">50</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Дозировка</th>
+                        <th>Форма выпуска</th>
+                        <th>Количество рецептов</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var medication in Model.Medications)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@medication.Name</strong>
+                            </td>
+                            <td>@medication.Dose</td>
+                            <td>@medication.DosageForm</td>
+                            <td>
+                                <span class="badge bg-info">@medication.PrescriptionsCount</span>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Pagination.TotalPages > 1)
+            {
+                <nav aria-label="Навигация по страницам">
+                    <ul class="pagination justify-content-center">
+                        @if (Model.Pagination.HasPreviousPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-page="Index" asp-route-page="@(Model.Pagination.Page - 1)"
+                                   asp-route-searchTerm="@Model.SearchDto.SearchTerm"
+                                   asp-route-pageSize="@Model.SearchDto.PageSize">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                        }
+
+                        @for (int i = 1; i <= Model.Pagination.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.Pagination.Page ? "active" : "")">
+                                <a class="page-link" asp-page="Index" asp-route-page="@i"
+                                   asp-route-searchTerm="@Model.SearchDto.SearchTerm"
+                                   asp-route-pageSize="@Model.SearchDto.PageSize">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        @if (Model.Pagination.HasNextPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-page="Index" asp-route-page="@(Model.Pagination.Page + 1)"
+                                   asp-route-searchTerm="@Model.SearchDto.SearchTerm"
+                                   asp-route-pageSize="@Model.SearchDto.PageSize">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+
+            <div class="text-center text-muted">
+                Показано @Model.Medications.Count() из @Model.Pagination.TotalCount записей
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-3">
+        <i class="fas fa-info-circle"></i>
+        @if (!string.IsNullOrEmpty(Model.SearchDto.SearchTerm))
+        {
+            <span>По вашему запросу ничего не найдено. <a asp-page="Index">Показать все препараты</a></span>
+        }
+        else
+        {
+            <span>Препараты не найдены. <a asp-page="/Import/Index">Импортировать данные</a></span>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Автоматическая отправка формы при изменении размера страницы
+        document.querySelector('select[name="pageSize"]').addEventListener('change', function() {
+            this.form.submit();
+        });
+    </script>
+}

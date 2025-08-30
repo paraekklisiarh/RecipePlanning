@@ -1,0 +1,177 @@
+@page "{id:guid}"
+@model RecipePlanning.Web.Pages.Patients.DetailsModel
+@{
+    ViewData["Title"] = $"Пациент: {Model.Patient?.FullName}";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Пациент: @Model.Patient?.FullName</h2>
+    <div class="btn-group">
+        <a asp-page="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Назад к списку
+        </a>
+        <a asp-page="Needs/Index" asp-route-patientId="@Model.Patient?.Id" class="btn btn-warning">
+            <i class="fas fa-list"></i> Потребности
+        </a>
+        <a asp-page="Coverage/Index" asp-route-patientId="@Model.Patient?.Id" class="btn btn-info">
+            <i class="fas fa-chart-bar"></i> Обеспеченность
+        </a>
+    </div>
+</div>
+
+@if (Model.Patient != null)
+{
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Основная информация</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">ФИО:</dt>
+                        <dd class="col-sm-8">@Model.Patient.FullName</dd>
+
+                        <dt class="col-sm-4">Номер карты:</dt>
+                        <dd class="col-sm-8">@Model.Patient.CardNumber</dd>
+
+                        <dt class="col-sm-4">Рецепты:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info">@Model.Patient.PrescriptionsCount</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Потребности:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-warning">@Model.Patient.MedicationNeedsCount</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Льготы и препараты</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Patient.Privileges.Any())
+                    {
+                        @foreach (var privilege in Model.Patient.Privileges)
+                        {
+                            <div class="mb-4">
+                                <h6 class="text-primary">
+                                    <i class="fas fa-certificate"></i> @privilege.PrivilegeType
+                                </h6>
+
+                                @foreach (var privilegeCode in privilege.PrivilegeCodes)
+                                {
+                                    <div class="ms-3 mb-3">
+                                        <h6 class="text-secondary">
+                                            <i class="fas fa-tag"></i> Код: @privilegeCode.CategoryCode
+                                        </h6>
+
+                                        @if (privilegeCode.Medications.Any())
+                                        {
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                    <tr>
+                                                        <th>Препарат</th>
+                                                        <th>Потребность</th>
+                                                        <th>Обеспеченность</th>
+                                                        <th>Статус</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    @foreach (var medication in privilegeCode.Medications)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <strong>@medication.Medication.Name</strong><br/>
+                                                                <small class="text-muted">
+                                                                    @medication.Medication.Dose, @medication.Medication.DosageForm
+                                                                </small>
+                                                            </td>
+                                                            <td>
+                                                                @if (medication.PatientNeed != null)
+                                                                {
+                                                                    <span>@medication.PatientNeed.DailyNeed в день</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="text-muted">Не задана</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @if (medication.CoverageEndDate.HasValue)
+                                                                {
+                                                                    <span>до @medication.CoverageEndDate.Value.ToString("dd.MM.yyyy")</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="text-muted">Нет данных</span>
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @{
+                                                                    string statusClass = medication.Status switch
+                                                                    {
+                                                                        CoverageStatus.NoCoverage => "danger",
+                                                                        CoverageStatus.EndingSoon => "warning",
+                                                                        CoverageStatus.Sufficient => "success",
+                                                                        _ => "secondary",
+                                                                    };
+
+                                                                    string statusText = medication.Status switch
+                                                                    {
+                                                                        CoverageStatus.NoCoverage => "Нет обеспеченности",
+                                                                        CoverageStatus.EndingSoon => "Заканчивается",
+                                                                        CoverageStatus.Sufficient => "Достаточно",
+                                                                        _ => "Неизвестно",
+                                                                    };
+                                                                }
+                                                                <span class="badge bg-@statusClass">@statusText</span>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted ms-3">Нет препаратов в данной льготе</p>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            У пациента нет льгот. Добавьте льготы через импорт данных.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i>
+        Пациент не найден.
+    </div>
+}
