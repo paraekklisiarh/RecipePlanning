@@ -4,6 +4,37 @@ namespace RecipePlanning.Services.Services;
 
 public class ImportService(IRecipePlanningDbContext context, ILogger<ImportService> logger) : IImportService
 {
+    #region XML Field Constants
+    
+    // Patient fields
+    private const string PatFio = "PAT_FIO";
+    private const string CardNumb = "CARD_NUMB";
+    
+    // Medication fields
+    private const string MedName = "MED_NAME";
+    private const string Dose = "DOSE";
+    private const string MfName = "MF_NAME";
+    
+    // Doctor fields
+    private const string EmpFio = "EMP_FIO";
+    
+    // Privilege fields
+    private const string PrivType = "PRIV_TYPE";
+    private const string CatPriv = "CAT_PRIV";
+    
+    // Prescription fields
+    private const string RecNumb = "REC_NUMB";
+    private const string RecDate = "REC_DATE";
+    private const string RecExpperiod = "REC_EXPPERIOD";
+    private const string IsRealised = "IS_REALISED";
+    private const string ReleaseDate = "RELEASE_DATE";
+    private const string PackCount = "PACK_COUNT";
+    private const string PackNumb = "PACK_NUMB";
+    private const string IsRevoked = "IS_REVOKED";
+    private const string IsDelete = "IS_DELETE";
+    
+    #endregion
+
     public async Task<ImportResultDto> ImportXmlAsync(Stream xmlStream)
     {
         ImportResultDto result = new()
@@ -18,7 +49,7 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         try
         {
             XDocument doc = XDocument.Load(xmlStream);
-            List<XElement> records = doc.Descendants("RECORD").ToList();
+            List<XElement> records = doc.Descendants("row").ToList();
 
             result.ProcessedCount = records.Count;
 
@@ -69,7 +100,7 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         try
         {
             XDocument doc = await XDocument.LoadAsync(xmlStream, LoadOptions.None, CancellationToken.None);
-            List<XElement> records = doc.Descendants("RECORD").ToList();
+            List<XElement> records = doc.Descendants("row").ToList();
 
             result.ProcessedCount = records.Count;
 
@@ -137,20 +168,19 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
 
     private async Task ProcessRecordAsync(XElement record, ImportResultDto result)
     {
-        // Проверяем, что рецепт не отозван
-        bool isRevoked = GetBooleanValue(record, "IS_REVOKED");
-        bool isDeleted = GetBooleanValue(record, "IS_DELETE");
+        // Проверяем, что рецепт не отозван и не удален
+        bool isRevoked = GetBooleanValue(record, IsRevoked);
+        bool isDeleted = GetBooleanValue(record, IsDelete);
 
         if (isRevoked || isDeleted)
         {
             result.SkippedCount++;
-
             return;
         }
 
         // Получаем или создаем пациента
-        string patientFullName = GetStringValue(record, "PAT_FIO");
-        string patientCardNumber = GetStringValue(record, "PAT_CARD");
+        string patientFullName = GetStringValue(record, PatFio);
+        string patientCardNumber = GetStringValue(record, CardNumb);
 
         if (string.IsNullOrWhiteSpace(patientFullName) || string.IsNullOrWhiteSpace(patientCardNumber))
         {
@@ -160,9 +190,9 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         Patient patient = await GetOrCreatePatientAsync(patientFullName, patientCardNumber);
 
         // Получаем или создаем препарат
-        string medicationName = GetStringValue(record, "MED_NAME");
-        string medicationDose = GetStringValue(record, "MED_DOSE");
-        string medicationDosageForm = GetStringValue(record, "MED_DOSAGE_FORM");
+        string medicationName = GetStringValue(record, MedName);
+        string medicationDose = GetStringValue(record, Dose);
+        string medicationDosageForm = GetStringValue(record, MfName);
 
         if (string.IsNullOrWhiteSpace(medicationName))
         {
@@ -172,7 +202,7 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         Medication medication = await GetOrCreateMedicationAsync(medicationName, medicationDose, medicationDosageForm);
 
         // Получаем или создаем врача
-        string doctorFullName = GetStringValue(record, "DOC_FIO");
+        string doctorFullName = GetStringValue(record, EmpFio);
         Doctor? doctor = null;
         if (!string.IsNullOrWhiteSpace(doctorFullName))
         {
@@ -180,8 +210,8 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         }
 
         // Получаем или создаем льготу
-        string privilegeType = GetStringValue(record, "PRIV_TYPE");
-        string categoryCode = GetStringValue(record, "CAT_PRIV");
+        string privilegeType = GetStringValue(record, PrivType);
+        string categoryCode = GetStringValue(record, CatPriv);
         Privilege? privilege = null;
         if (!string.IsNullOrWhiteSpace(privilegeType) && !string.IsNullOrWhiteSpace(categoryCode))
         {
@@ -189,11 +219,13 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         }
 
         // Создаем или обновляем рецепт
-        string prescriptionNumber = GetStringValue(record, "REC_NUMBER");
-        DateTime? prescriptionDate = GetDateTimeValue(record, "REC_DATE");
-        bool isRealised = GetBooleanValue(record, "IS_REALISED");
-        DateTime? releaseDate = GetDateTimeValue(record, "RELEASE_DATE");
-        decimal? packCount = GetDecimalValue(record, "PACK_COUNT");
+        string prescriptionNumber = GetStringValue(record, RecNumb);
+        DateTime? prescriptionDate = GetDateTimeValue(record, RecDate);
+        int? expirationPeriod = GetIntValue(record, RecExpperiod);
+        bool isRealised = GetBooleanValue(record, IsRealised);
+        DateTime? releaseDate = GetDateTimeValue(record, ReleaseDate);
+        decimal? packCount = GetDecimalValue(record, PackCount);
+        int? packNumber = GetIntValue(record, PackNumb);
 
         if (string.IsNullOrWhiteSpace(prescriptionNumber))
         {
@@ -207,9 +239,11 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
             privilege,
             prescriptionNumber,
             prescriptionDate,
+            expirationPeriod,
             isRealised,
             releaseDate,
             packCount,
+            packNumber,
             isRevoked,
             isDeleted);
 
@@ -221,10 +255,10 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         // Проверяем обязательные поля
         (string, string)[] requiredFields =
         [
-            ("PAT_FIO", "ФИО пациента"),
-            ("PAT_CARD", "Номер карты пациента"), 
-            ("MED_NAME", "Название препарата"),
-            ("REC_NUMBER", "Номер рецепта"),
+            (PatFio, "ФИО пациента"),
+            (CardNumb, "Номер карты пациента"), 
+            (MedName, "Название препарата"),
+            (RecNumb, "Номер рецепта"),
         ];
 
         foreach ((string fieldName, string fieldDescription) in requiredFields)
@@ -237,20 +271,20 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         }
 
         // Проверяем корректность дат
-        DateTime? recDate = GetDateTimeValue(record, "REC_DATE");
-        if (recDate.HasValue && recDate.Value > DateTime.Now)
+        DateTime? recDate = GetDateTimeValue(record, RecDate);
+        if (recDate.HasValue && recDate.Value > DateTime.UtcNow)
         {
             throw new InvalidOperationException("Дата рецепта не может быть в будущем");
         }
 
-        DateTime? releaseDate = GetDateTimeValue(record, "RELEASE_DATE");
-        if (releaseDate.HasValue && releaseDate.Value > DateTime.Now)
+        DateTime? releaseDate = GetDateTimeValue(record, ReleaseDate);
+        if (releaseDate.HasValue && releaseDate.Value > DateTime.UtcNow)
         {
             throw new InvalidOperationException("Дата выдачи не может быть в будущем");
         }
 
         // Проверяем корректность количества
-        decimal? packCount = GetDecimalValue(record, "PACK_COUNT");
+        decimal? packCount = GetDecimalValue(record, PackCount);
         if (packCount is <= 0)
         {
             throw new InvalidOperationException("Количество упаковок должно быть больше нуля");
@@ -259,7 +293,14 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
 
     private async Task<Patient> GetOrCreatePatientAsync(string fullName, string cardNumber)
     {
-        Patient? patient = await context.Patients
+        // Сначала ищем в уже добавленных в контекст пациентах
+        Patient? patient = context.Patients.Local
+           .FirstOrDefault(p => p.CardNumber == cardNumber);
+
+        if (patient != null) return patient;
+
+        // Если не найден локально, ищем в базе данных
+        patient = await context.Patients
            .FirstOrDefaultAsync(p => p.CardNumber == cardNumber);
 
         if (patient == null)
@@ -275,7 +316,14 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
 
     private async Task<Medication> GetOrCreateMedicationAsync(string name, string dose, string dosageForm)
     {
-        Medication? medication = await context.Medications
+        // Сначала ищем в уже добавленных в контекст препаратах
+        Medication? medication = context.Medications.Local
+           .FirstOrDefault(m => m.Name == name && m.Dose == dose && m.DosageForm == dosageForm);
+
+        if (medication != null) return medication;
+
+        // Если не найден локально, ищем в базе данных
+        medication = await context.Medications
            .FirstOrDefaultAsync(m => m.Name == name && m.Dose == dose && m.DosageForm == dosageForm);
 
         if (medication == null)
@@ -289,11 +337,19 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
 
     private async Task<Doctor> GetOrCreateDoctorAsync(string fullName)
     {
-        Doctor? doctor = await context.Doctors
+        // Сначала ищем в уже добавленных в контекст врачах
+        Doctor? doctor = context.Doctors.Local
+           .FirstOrDefault(d => d.FullName == fullName);
+
+        if (doctor != null) return doctor;
+
+        // Если не найден локально, ищем в базе данных
+        doctor = await context.Doctors
            .FirstOrDefaultAsync(d => d.FullName == fullName);
 
         if (doctor != null) return doctor;
 
+        // Создаем нового врача
         doctor = new Doctor(fullName);
         context.Doctors.Add(doctor);
 
@@ -304,7 +360,14 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
     {
         PrivilegeType privilegeTypeEnum = ParsePrivilegeType(privilegeType);
 
-        Privilege? privilege = await context.Privileges
+        // Сначала ищем в уже добавленных в контекст льготах
+        Privilege? privilege = context.Privileges.Local
+           .FirstOrDefault(p => p.PrivilegeType == privilegeTypeEnum && p.CategoryCode == categoryCode);
+
+        if (privilege != null) return privilege;
+
+        // Если не найден локально, ищем в базе данных
+        privilege = await context.Privileges
            .FirstOrDefaultAsync(p => p.PrivilegeType == privilegeTypeEnum && p.CategoryCode == categoryCode);
 
         if (privilege == null)
@@ -323,9 +386,11 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
         Privilege? privilege,
         string prescriptionNumber,
         DateTime? prescriptionDate,
+        int? expirationPeriod,
         bool isRealised,
         DateTime? releaseDate,
         decimal? packCount,
+        int? packNumber,
         bool isRevoked,
         bool isDeleted)
     {
@@ -337,11 +402,13 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
             prescription = new Prescription(
                 prescriptionNumber,
                 prescriptionDate,
+                expirationPeriod,
                 isRealised: isRealised,
                 releaseDate: releaseDate,
                 isRevoked: isRevoked,
                 isDeleted: isDeleted,
                 packCount: packCount,
+                packNumber: packNumber,
                 patientId: patient.Id,
                 medicationId: medication.Id,
                 doctorId: doctor?.Id,
@@ -369,7 +436,15 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
             return null;
 
         if (DateTime.TryParse(value, out DateTime date))
-            return date;
+        {
+            // PostgreSQL требует UTC время для timestamp with time zone
+            // Если Kind не указан, считаем что это локальное время и конвертируем в UTC
+            if (date.Kind == DateTimeKind.Unspecified)
+            {
+                date = DateTime.SpecifyKind(date, DateTimeKind.Local);
+            }
+            return date.ToUniversalTime();
+        }
 
         return null;
     }
@@ -383,6 +458,19 @@ public class ImportService(IRecipePlanningDbContext context, ILogger<ImportServi
 
         if (decimal.TryParse(value, out decimal decimalValue))
             return decimalValue;
+
+        return null;
+    }
+
+    private static int? GetIntValue(XElement element, string fieldName)
+    {
+        string value = GetStringValue(element, fieldName);
+
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        if (int.TryParse(value, out int intValue))
+            return intValue;
 
         return null;
     }

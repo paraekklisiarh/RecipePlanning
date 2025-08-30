@@ -10,22 +10,22 @@ public record CreatePatientMedicationNeedDto
     /// <summary>
     ///     Идентификатор пациента
     /// </summary>
-    public required Guid PatientId { get; init; }
+    public Guid PatientId { get; set; }
 
     /// <summary>
     ///     Идентификатор препарата
     /// </summary>
-    public required Guid MedicationId { get; init; }
+    public Guid MedicationId { get; init; }
 
     /// <summary>
     ///     Потребность в день
     /// </summary>
-    public required decimal DailyNeed { get; init; }
+    public decimal DailyNeed { get; init; }
 
     /// <summary>
     ///     Тип потребности
     /// </summary>
-    public required NeedType NeedType { get; init; }
+    public NeedType NeedType { get; init; }
 
     /// <summary>
     ///     Интервал в днях (если не ежедневно)
@@ -41,12 +41,12 @@ public record UpdatePatientMedicationNeedDto
     /// <summary>
     ///     Потребность в день
     /// </summary>
-    public required decimal DailyNeed { get; init; }
+    public decimal DailyNeed { get; init; }
 
     /// <summary>
     ///     Тип потребности
     /// </summary>
-    public required NeedType NeedType { get; init; }
+    public NeedType NeedType { get; init; }
 
     /// <summary>
     ///     Интервал в днях (если не ежедневно)

@@ -16,10 +16,7 @@ public class DoctorConfiguration : IEntityTypeConfiguration<Doctor>
            .IsRequired()
            .HasMaxLength(255);
 
-        // Индекс для поиска по ФИО врача
-        builder.HasIndex(d => d.FullName);
-
-        // Уникальный индекс по ФИО
+        // Уникальный индекс по ФИО врача
         builder.HasIndex(d => d.FullName)
            .IsUnique();
     }

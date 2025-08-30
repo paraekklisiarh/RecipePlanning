@@ -4,12 +4,31 @@
     ViewData["Title"] = "Обеспеченность";
 }
 
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Отчеты по обеспеченности</h2>
     <div>
-        <button class="btn btn-primary" onclick="calculateAllCoverage()">
-            <i class="fas fa-calculator"></i> Пересчитать все
-        </button>
+        <form method="post" asp-page-handler="CalculateAllCoverage" style="display: inline;" 
+              onsubmit="return confirm('Пересчитать обеспеченность для всех пациентов? Это может занять некоторое время.')">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-calculator"></i> Пересчитать все
+            </button>
+        </form>
     </div>
 </div>
 
@@ -103,14 +122,15 @@
                                                     {
                                                         <tr>
                                                             <td>
-                                                                <strong>@medication.Medication.Name</strong><br>
-                                                                <small
-                                                                    class="text-muted">@medication.Medication.Dose, @medication.Medication.DosageForm</small>
+                                                                <strong>@medication.Medication.Name</strong><br/>
+                                                                <small class="text-muted">
+                                                                    @medication.Medication.Dose, @medication.Medication.DosageForm
+                                                                </small>
                                                             </td>
                                                             <td>
                                                                 @if (medication.PatientNeed != null)
                                                                 {
-                                                                    <span>@medication.PatientNeed.DailyNeed @medication.PatientNeed.NeedType.ToString()</span>
+                                                                    <span>@medication.PatientNeed.DailyNeed в день</span>
                                                                 }
                                                                 else
                                                                 {
@@ -120,9 +140,7 @@
                                                             <td>
                                                                 @if (medication.CoverageEndDate.HasValue)
                                                                 {
-                                                                    <div class="small">
-                                                                        До @medication.CoverageEndDate.Value.ToString("dd.MM.yyyy")
-                                                                    </div>
+                                                                    <span>до @medication.CoverageEndDate.Value.ToString("dd.MM.yyyy")</span>
                                                                 }
                                                                 else
                                                                 {
@@ -134,22 +152,15 @@
                                                                 {
                                                                     case CoverageStatus.Sufficient:
                                                                         <span class="badge bg-success">Обеспечен</span>
-
                                                                         break;
                                                                     case CoverageStatus.EndingSoon:
-                                                                        <span
-                                                                            class="badge bg-warning">Заканчивается</span>
-
+                                                                        <span class="badge bg-warning">Заканчивается</span>
                                                                         break;
                                                                     case CoverageStatus.NoCoverage:
-                                                                        <span
-                                                                            class="badge bg-danger">Не обеспечен</span>
-
+                                                                        <span class="badge bg-danger">Не обеспечен</span>
                                                                         break;
                                                                     default:
-                                                                        <span
-                                                                            class="badge bg-secondary">Неизвестно</span>
-
+                                                                        <span class="badge bg-secondary">Неизвестно</span>
                                                                         break;
                                                                 }
                                                             </td>
@@ -164,10 +175,6 @@
                                             <p class="text-muted">Нет назначенных препаратов</p>
                                         }
                                     </div>
-                                }
-                                else
-                                {
-                                <p class="text-muted">Нет назначенных препаратов</p>
                                 }
                             </div>
                         }
@@ -203,31 +210,3 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        function calculateAllCoverage() {
-            if (confirm('Пересчитать обеспеченность для всех пациентов? Это может занять некоторое время.')) {
-                fetch('/api/coverage/calculate-all', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        alert('Расчет обеспеченности завершен успешно');
-                        location.reload();
-                    } else {
-                        alert('Ошибка при расчете: ' + data.message);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Произошла ошибка при расчете обеспеченности');
-                });
-            }
-        }
-    </script>
-}

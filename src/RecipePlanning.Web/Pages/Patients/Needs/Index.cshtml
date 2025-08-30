@@ -12,6 +12,14 @@
     </div>
 }
 
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Потребности пациента: @Model.Patient?.FullName</h2>
     <div class="btn-group">
@@ -107,11 +115,12 @@
                                                         title="Редактировать">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <button type="button" class="btn btn-outline-danger"
-                                                        onclick="deleteNeed('@need.Id', '@need.Medication.Name')"
-                                                        title="Удалить">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
+                                                <form method="post" asp-page-handler="DeleteNeed" asp-route-patientId="@Model.Patient.Id" asp-route-needId="@need.Id" 
+                                                      style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить потребность в препарате @need.Medication.Name?')">
+                                                    <button type="submit" class="btn btn-outline-danger" title="Удалить">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
                                             </div>
                                         </td>
                                     </tr>
@@ -148,39 +157,39 @@ else
                 <h5 class="modal-title">Добавить потребность</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form id="addNeedForm">
+            <form method="post" asp-page-handler="CreateNeed" asp-route-patientId="@Model.Patient?.Id">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="medicationId" class="form-label">Препарат *</label>
-                        <select class="form-select" id="medicationId" name="medicationId" required>
+                        <label asp-for="CreateNeedDto.MedicationId" class="form-label">Препарат *</label>
+                        <select asp-for="CreateNeedDto.MedicationId" class="form-select" required>
                             <option value="">Выберите препарат</option>
                             @foreach (var medication in Model.AvailableMedications)
                             {
-                                <option
-                                    value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
+                                <option value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
                             }
                         </select>
+                        <span asp-validation-for="CreateNeedDto.MedicationId" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label for="dailyNeed" class="form-label">Суточная потребность *</label>
-                        <input type="number" class="form-control" id="dailyNeed" name="dailyNeed"
-                               step="0.01" min="0" required/>
+                        <label asp-for="CreateNeedDto.DailyNeed" class="form-label">Суточная потребность *</label>
+                        <input asp-for="CreateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0" required/>
+                        <span asp-validation-for="CreateNeedDto.DailyNeed" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label for="needType" class="form-label">Тип потребности *</label>
-                        <select class="form-select" id="needType" name="needType" required>
+                        <label asp-for="CreateNeedDto.NeedType" class="form-label">Тип потребности *</label>
+                        <select asp-for="CreateNeedDto.NeedType" class="form-select" required>
                             <option value="Daily">Ежедневно</option>
-                            <option value="Weekly">Еженедельно</option>
                             <option value="Interval">По интервалу</option>
                         </select>
+                        <span asp-validation-for="CreateNeedDto.NeedType" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3" id="intervalGroup" style="display: none;">
-                        <label for="daysInterval" class="form-label">Интервал (дни)</label>
-                        <input type="number" class="form-control" id="daysInterval" name="daysInterval"
-                               min="1" value="1"/>
+                        <label asp-for="CreateNeedDto.DaysInterval" class="form-label">Интервал (дни)</label>
+                        <input asp-for="CreateNeedDto.DaysInterval" type="number" class="form-control" min="1" value="1"/>
+                        <span asp-validation-for="CreateNeedDto.DaysInterval" class="text-danger"></span>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -200,29 +209,28 @@ else
                 <h5 class="modal-title">Редактировать потребность</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form id="editNeedForm">
+            <form method="post" asp-page-handler="UpdateNeed" asp-route-patientId="@Model.Patient?.Id" id="editNeedForm">
+                <input type="hidden" id="editNeedId" name="needId"/>
                 <div class="modal-body">
-                    <input type="hidden" id="editNeedId" name="needId"/>
-
                     <div class="mb-3">
-                        <label for="editDailyNeed" class="form-label">Суточная потребность *</label>
-                        <input type="number" class="form-control" id="editDailyNeed" name="dailyNeed"
-                               step="0.01" min="0" required/>
+                        <label asp-for="UpdateNeedDto.DailyNeed" class="form-label">Суточная потребность *</label>
+                        <input asp-for="UpdateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0" required/>
+                        <span asp-validation-for="UpdateNeedDto.DailyNeed" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label for="editNeedType" class="form-label">Тип потребности *</label>
-                        <select class="form-select" id="editNeedType" name="needType" required>
+                        <label asp-for="UpdateNeedDto.NeedType" class="form-label">Тип потребности *</label>
+                        <select asp-for="UpdateNeedDto.NeedType" class="form-select" required>
                             <option value="Daily">Ежедневно</option>
-                            <option value="Weekly">Еженедельно</option>
                             <option value="Interval">По интервалу</option>
                         </select>
+                        <span asp-validation-for="UpdateNeedDto.NeedType" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3" id="editIntervalGroup" style="display: none;">
-                        <label for="editDaysInterval" class="form-label">Интервал (дни)</label>
-                        <input type="number" class="form-control" id="editDaysInterval" name="daysInterval"
-                               min="1" value="1"/>
+                        <label asp-for="UpdateNeedDto.DaysInterval" class="form-label">Интервал (дни)</label>
+                        <input asp-for="UpdateNeedDto.DaysInterval" type="number" class="form-control" min="1" value="1"/>
+                        <span asp-validation-for="UpdateNeedDto.DaysInterval" class="text-danger"></span>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -237,118 +245,27 @@ else
 @section Scripts {
     <script>
         // Показать/скрыть поле интервала при изменении типа потребности
-        document.getElementById('needType').addEventListener('change', function() {
+        document.getElementById('CreateNeedDto_NeedType').addEventListener('change', function() {
             const intervalGroup = document.getElementById('intervalGroup');
             intervalGroup.style.display = this.value === 'Interval' ? 'block' : 'none';
         });
         
-        document.getElementById('editNeedType').addEventListener('change', function() {
+        document.getElementById('UpdateNeedDto_NeedType').addEventListener('change', function() {
             const intervalGroup = document.getElementById('editIntervalGroup');
             intervalGroup.style.display = this.value === 'Interval' ? 'block' : 'none';
-        });
-        
-        // Добавление потребности
-        document.getElementById('addNeedForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(this);
-            const data = {
-                patientId: '@Model.Patient?.Id',
-                medicationId: formData.get('medicationId'),
-                dailyNeed: parseFloat(formData.get('dailyNeed')),
-                needType: formData.get('needType'),
-                daysInterval: formData.get('needType') === 'Interval' ? parseInt(formData.get('daysInterval')) : null
-            };
-            
-            fetch('/api/patient-needs', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            })
-            .then(response => response.json())
-            .then(result => {
-                if (result.success) {
-                    location.reload();
-                } else {
-                    alert('Ошибка при добавлении потребности: ' + result.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Произошла ошибка при добавлении потребности');
-            });
         });
         
         // Редактирование потребности
         function editNeed(needId, medicationName, dailyNeed, needType, daysInterval) {
             document.getElementById('editNeedId').value = needId;
-            document.getElementById('editDailyNeed').value = dailyNeed;
-            document.getElementById('editNeedType').value = needType;
-            document.getElementById('editDaysInterval').value = daysInterval;
+            document.getElementById('UpdateNeedDto_DailyNeed').value = dailyNeed;
+            document.getElementById('UpdateNeedDto_NeedType').value = needType;
+            document.getElementById('UpdateNeedDto_DaysInterval').value = daysInterval;
             
             const intervalGroup = document.getElementById('editIntervalGroup');
             intervalGroup.style.display = needType === 'Interval' ? 'block' : 'none';
             
             new bootstrap.Modal(document.getElementById('editNeedModal')).show();
-        }
-        
-        document.getElementById('editNeedForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(this);
-            const data = {
-                dailyNeed: parseFloat(formData.get('dailyNeed')),
-                needType: formData.get('needType'),
-                daysInterval: formData.get('needType') === 'Interval' ? parseInt(formData.get('daysInterval')) : null
-            };
-            
-            const needId = formData.get('needId');
-            
-            fetch(`/api/patient-needs/${needId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            })
-            .then(response => response.json())
-            .then(result => {
-                if (result.success) {
-                    location.reload();
-                } else {
-                    alert('Ошибка при обновлении потребности: ' + result.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Произошла ошибка при обновлении потребности');
-            });
-        });
-        
-        // Удаление потребности
-        function deleteNeed(needId, medicationName) {
-            if (confirm(`Вы уверены, что хотите удалить потребность в препарате "${medicationName}"?`)) {
-                fetch(`/api/patient-needs/${needId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        location.reload();
-                    } else {
-                        alert('Ошибка при удалении потребности: ' + data.message);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Произошла ошибка при удалении потребности');
-                });
-            }
         }
     </script>
 }

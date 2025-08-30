@@ -22,7 +22,8 @@ public class PatientMedicationNeedConfiguration : IEntityTypeConfiguration<Patie
         builder.Property(pmn => pmn.DaysInterval);
 
         builder.Property(pmn => pmn.CreatedAt)
-           .IsRequired();
+           .IsRequired()
+           .HasColumnType("timestamp with time zone");
 
         // Внешние ключи
         builder.HasOne(pmn => pmn.Patient)

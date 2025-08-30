@@ -25,7 +25,7 @@ public class IndexModel : PageModel
         {
             SearchTerm = searchTerm ?? string.Empty,
             Page = page,
-            PageSize = pageSize
+            PageSize = pageSize,
         };
 
         try

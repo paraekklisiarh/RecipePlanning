@@ -1,5 +1,6 @@
 @page "{id:guid}"
 @model RecipePlanning.Web.Pages.Patients.DetailsModel
+@using RecipePlanning.Core.Entities
 @{
     ViewData["Title"] = $"Пациент: {Model.Patient?.FullName}";
 }
@@ -8,6 +9,14 @@
 {
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
@@ -24,6 +33,9 @@
         <a asp-page="Coverage/Index" asp-route-patientId="@Model.Patient?.Id" class="btn btn-info">
             <i class="fas fa-chart-bar"></i> Обеспеченность
         </a>
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addNeedModal">
+            <i class="fas fa-plus"></i> Добавить потребность
+        </button>
     </div>
 </div>
 
@@ -89,6 +101,7 @@
                                                         <th>Потребность</th>
                                                         <th>Обеспеченность</th>
                                                         <th>Статус</th>
+                                                        <th>Действия</th>
                                                     </tr>
                                                     </thead>
                                                     <tbody>
@@ -141,6 +154,22 @@
                                                                 }
                                                                 <span class="badge bg-@statusClass">@statusText</span>
                                                             </td>
+                                                            <td>
+                                                                @if (medication.PatientNeed == null)
+                                                                {
+                                                                    <button type="button" class="btn btn-sm btn-outline-success"
+                                                                            onclick="setMedicationForNeed('@medication.Medication.Id', '@medication.Medication.Name')"
+                                                                            title="Задать потребность">
+                                                                        <i class="fas fa-plus"></i>
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a asp-page="Needs/Index" asp-route-patientId="@Model.Patient.Id" class="btn btn-sm btn-outline-primary" title="Редактировать потребность">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </a>
+                                                                }
+                                                            </td>
                                                         </tr>
                                                     }
                                                     </tbody>
@@ -174,4 +203,72 @@ else
         <i class="fas fa-exclamation-triangle"></i>
         Пациент не найден.
     </div>
+}
+
+<!-- Модальное окно добавления потребности -->
+<div class="modal fade" id="addNeedModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить потребность</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="CreateNeed" asp-route-id="@Model.Patient?.Id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label asp-for="CreateNeedDto.MedicationId" class="form-label">Препарат *</label>
+                        <select asp-for="CreateNeedDto.MedicationId" class="form-select" required>
+                            <option value="">Выберите препарат</option>
+                            @foreach (var medication in Model.AvailableMedications)
+                            {
+                                <option value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CreateNeedDto.MedicationId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CreateNeedDto.DailyNeed" class="form-label">Суточная потребность *</label>
+                        <input asp-for="CreateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0" required/>
+                        <span asp-validation-for="CreateNeedDto.DailyNeed" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CreateNeedDto.NeedType" class="form-label">Тип потребности *</label>
+                        <select asp-for="CreateNeedDto.NeedType" class="form-select" required>
+                            <option value="Daily">Ежедневно</option>
+                            <option value="Interval">По интервалу</option>
+                        </select>
+                        <span asp-validation-for="CreateNeedDto.NeedType" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3" id="intervalGroup" style="display: none;">
+                        <label asp-for="CreateNeedDto.DaysInterval" class="form-label">Интервал (дни)</label>
+                        <input asp-for="CreateNeedDto.DaysInterval" type="number" class="form-control" min="1" value="1"/>
+                        <span asp-validation-for="CreateNeedDto.DaysInterval" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Показать/скрыть поле интервала при изменении типа потребности
+        document.getElementById('CreateNeedDto_NeedType').addEventListener('change', function() {
+            const intervalGroup = document.getElementById('intervalGroup');
+            intervalGroup.style.display = this.value === 'Interval' ? 'block' : 'none';
+        });
+        
+        // Установка препарата для потребности
+        function setMedicationForNeed(medicationId, medicationName) {
+            document.getElementById('CreateNeedDto_MedicationId').value = medicationId;
+            new bootstrap.Modal(document.getElementById('addNeedModal')).show();
+        }
+    </script>
 }

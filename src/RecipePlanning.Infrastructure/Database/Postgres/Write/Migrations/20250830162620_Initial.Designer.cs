@@ -12,7 +12,7 @@ using RecipePlanning.Infrastructure.Data;
 namespace RecipePlanning.Infrastructure.Database.Postgres.Write.Migrations
 {
     [DbContext(typeof(RecipePlanningDbContext))]
-    [Migration("20250830144557_Initial")]
+    [Migration("20250830162620_Initial")]
     partial class Initial
     {
         /// <inheritdoc />

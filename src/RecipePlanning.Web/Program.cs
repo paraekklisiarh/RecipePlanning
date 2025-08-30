@@ -25,12 +25,17 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Настройка статических файлов
 app.UseStaticFiles();
+
+// Настройка маршрутизации
+app.UseRouting();
 
 app.MapControllers();
 
 app.MapRazorPages();
 
+// Миграция базы данных
 RecipePlanningDbContext dbContext = app.Services.CreateScope().ServiceProvider.GetRequiredService<RecipePlanningDbContext>();
 await dbContext.Database.MigrateAsync();
 

@@ -16,14 +16,16 @@ public class PrescriptionConfiguration : IEntityTypeConfiguration<Prescription>
            .IsRequired()
            .HasMaxLength(100);
 
-        builder.Property(p => p.PrescriptionDate);
+        builder.Property(p => p.PrescriptionDate)
+           .HasColumnType("timestamp with time zone");
 
         builder.Property(p => p.ExpirationPeriod);
 
         builder.Property(p => p.IsRealised)
            .IsRequired();
 
-        builder.Property(p => p.ReleaseDate);
+        builder.Property(p => p.ReleaseDate)
+           .HasColumnType("timestamp with time zone");
 
         builder.Property(p => p.IsRevoked)
            .IsRequired();

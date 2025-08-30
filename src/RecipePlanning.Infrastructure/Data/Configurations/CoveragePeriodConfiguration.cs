@@ -13,10 +13,12 @@ public class CoveragePeriodConfiguration : IEntityTypeConfiguration<CoveragePeri
         builder.Property(cp => cp.Id).ValueGeneratedOnAdd();
 
         builder.Property(cp => cp.StartDate)
-           .IsRequired();
+           .IsRequired()
+           .HasColumnType("timestamp with time zone");
 
         builder.Property(cp => cp.EndDate)
-           .IsRequired();
+           .IsRequired()
+           .HasColumnType("timestamp with time zone");
 
         builder.Property(cp => cp.CoverageDays)
            .IsRequired()
