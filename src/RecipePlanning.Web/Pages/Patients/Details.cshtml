@@ -1,6 +1,5 @@
 @page "{id:guid}"
-@model RecipePlanning.Web.Pages.Patients.DetailsModel
-@using RecipePlanning.Core.Entities
+@model DetailsModel
 @{
     ViewData["Title"] = $"Пациент: {Model.Patient?.FullName}";
 }
@@ -77,14 +76,14 @@
                 <div class="card-body">
                     @if (Model.Patient.Privileges.Any())
                     {
-                        @foreach (var privilege in Model.Patient.Privileges)
+                        @foreach (PatientPrivilegeDto privilege in Model.Patient.Privileges)
                         {
                             <div class="mb-4">
                                 <h6 class="text-primary">
                                     <i class="fas fa-certificate"></i> @privilege.PrivilegeType
                                 </h6>
 
-                                @foreach (var privilegeCode in privilege.PrivilegeCodes)
+                                @foreach (PatientPrivilegeCodeDto privilegeCode in privilege.PrivilegeCodes)
                                 {
                                     <div class="ms-3 mb-3">
                                         <h6 class="text-secondary">
@@ -105,7 +104,7 @@
                                                     </tr>
                                                     </thead>
                                                     <tbody>
-                                                    @foreach (var medication in privilegeCode.Medications)
+                                                    @foreach (PatientMedicationInPrivilegeDto medication in privilegeCode.Medications)
                                                     {
                                                         <tr>
                                                             <td>
@@ -157,7 +156,8 @@
                                                             <td>
                                                                 @if (medication.PatientNeed == null)
                                                                 {
-                                                                    <button type="button" class="btn btn-sm btn-outline-success"
+                                                                    <button type="button"
+                                                                            class="btn btn-sm btn-outline-success"
                                                                             onclick="setMedicationForNeed('@medication.Medication.Id', '@medication.Medication.Name')"
                                                                             title="Задать потребность">
                                                                         <i class="fas fa-plus"></i>
@@ -165,7 +165,10 @@
                                                                 }
                                                                 else
                                                                 {
-                                                                    <a asp-page="Needs/Index" asp-route-patientId="@Model.Patient.Id" class="btn btn-sm btn-outline-primary" title="Редактировать потребность">
+                                                                    <a asp-page="Needs/Index"
+                                                                       asp-route-patientId="@Model.Patient.Id"
+                                                                       class="btn btn-sm btn-outline-primary"
+                                                                       title="Редактировать потребность">
                                                                         <i class="fas fa-edit"></i>
                                                                     </a>
                                                                 }
@@ -219,9 +222,10 @@ else
                         <label asp-for="CreateNeedDto.MedicationId" class="form-label">Препарат *</label>
                         <select asp-for="CreateNeedDto.MedicationId" class="form-select" required>
                             <option value="">Выберите препарат</option>
-                            @foreach (var medication in Model.AvailableMedications)
+                            @foreach (MedicationDto medication in Model.AvailableMedications)
                             {
-                                <option value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
+                                <option
+                                    value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
                             }
                         </select>
                         <span asp-validation-for="CreateNeedDto.MedicationId" class="text-danger"></span>
@@ -229,7 +233,8 @@ else
 
                     <div class="mb-3">
                         <label asp-for="CreateNeedDto.DailyNeed" class="form-label">Суточная потребность *</label>
-                        <input asp-for="CreateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0" required/>
+                        <input asp-for="CreateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0"
+                               required/>
                         <span asp-validation-for="CreateNeedDto.DailyNeed" class="text-danger"></span>
                     </div>
 
@@ -244,7 +249,8 @@ else
 
                     <div class="mb-3" id="intervalGroup" style="display: none;">
                         <label asp-for="CreateNeedDto.DaysInterval" class="form-label">Интервал (дни)</label>
-                        <input asp-for="CreateNeedDto.DaysInterval" type="number" class="form-control" min="1" value="1"/>
+                        <input asp-for="CreateNeedDto.DaysInterval" type="number" class="form-control" min="1"
+                               value="1"/>
                         <span asp-validation-for="CreateNeedDto.DaysInterval" class="text-danger"></span>
                     </div>
                 </div>

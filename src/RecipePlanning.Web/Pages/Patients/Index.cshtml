@@ -1,7 +1,23 @@
 @page
-@model RecipePlanning.Web.Pages.Patients.IndexModel
+@model IndexModel
 @{
     ViewData["Title"] = "Пациенты";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -59,7 +75,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach (var patient in Model.Patients)
+                    @foreach (PatientDto patient in Model.Patients)
                     {
                         <tr>
                             <td>
@@ -88,10 +104,13 @@
                                        class="btn btn-outline-info" title="Обеспеченность">
                                         <i class="fas fa-chart-bar"></i>
                                     </a>
-                                    <button type="button" class="btn btn-outline-danger"
-                                            onclick="deletePatient('@patient.Id', '@patient.FullName')" title="Удалить">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@patient.Id"
+                                          style="display: inline;"
+                                          onsubmit="return confirm('Вы уверены, что хотите удалить пациента @patient.FullName?')">
+                                        <button type="submit" class="btn btn-outline-danger" title="Удалить">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -161,31 +180,4 @@ else
             <span>Пациенты не найдены. <a asp-page="/Import/Index">Импортировать данные</a></span>
         }
     </div>
-}
-
-@section Scripts {
-    <script>
-        function deletePatient(patientId, patientName) {
-            if (confirm(`Вы уверены, что хотите удалить пациента "${patientName}"?`)) {
-                fetch(`/api/patients/${patientId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        location.reload();
-                    } else {
-                        alert('Ошибка при удалении пациента: ' + data.message);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Произошла ошибка при удалении пациента');
-                });
-            }
-        }
-    </script>
 }

@@ -23,7 +23,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>Отчеты по обеспеченности</h2>
     <div>
-        <form method="post" asp-page-handler="CalculateAllCoverage" style="display: inline;" 
+        <form method="post" asp-page-handler="CalculateAllCoverage" style="display: inline;"
               onsubmit="return confirm('Пересчитать обеспеченность для всех пациентов? Это может занять некоторое время.')">
             <button type="submit" class="btn btn-primary">
                 <i class="fas fa-calculator"></i> Пересчитать все
@@ -152,15 +152,22 @@
                                                                 {
                                                                     case CoverageStatus.Sufficient:
                                                                         <span class="badge bg-success">Обеспечен</span>
+
                                                                         break;
                                                                     case CoverageStatus.EndingSoon:
-                                                                        <span class="badge bg-warning">Заканчивается</span>
+                                                                        <span
+                                                                            class="badge bg-warning">Заканчивается</span>
+
                                                                         break;
                                                                     case CoverageStatus.NoCoverage:
-                                                                        <span class="badge bg-danger">Не обеспечен</span>
+                                                                        <span
+                                                                            class="badge bg-danger">Не обеспечен</span>
+
                                                                         break;
                                                                     default:
-                                                                        <span class="badge bg-secondary">Неизвестно</span>
+                                                                        <span
+                                                                            class="badge bg-secondary">Неизвестно</span>
+
                                                                         break;
                                                                 }
                                                             </td>

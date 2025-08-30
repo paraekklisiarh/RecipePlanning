@@ -11,7 +11,7 @@ public class IndexModel : PageModel
     public PatientSearchDto SearchDto { get; set; } = new();
 
     public IndexModel(
-        IPatientService patientService, 
+        IPatientService patientService,
         ICoverageService coverageService,
         ILogger<IndexModel> logger)
     {
@@ -53,7 +53,7 @@ public class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Расчет обеспеченности для всех пациентов
+    ///     Расчет обеспеченности для всех пациентов
     /// </summary>
     public async Task<IActionResult> OnPostCalculateAllCoverageAsync()
     {
@@ -66,12 +66,14 @@ public class IndexModel : PageModel
             _logger.LogInformation("Расчет обеспеченности для всех пациентов завершен успешно");
 
             TempData["SuccessMessage"] = "Расчет обеспеченности для всех пациентов завершен успешно";
+
             return RedirectToPage();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Ошибка при расчете обеспеченности для всех пациентов");
             TempData["ErrorMessage"] = "Произошла ошибка при расчете обеспеченности";
+
             return RedirectToPage();
         }
     }

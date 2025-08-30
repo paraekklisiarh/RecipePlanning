@@ -18,8 +18,8 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <form method="get" class="d-flex">
-                        <input type="text" name="searchTerm" class="form-control me-2" 
-                               placeholder="Поиск по названию препарата..." 
+                        <input type="text" name="searchTerm" class="form-control me-2"
+                               placeholder="Поиск по названию препарата..."
                                value="@Model.SearchDto.SearchTerm">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-search"></i>
@@ -27,11 +27,13 @@
                     </form>
                 </div>
                 <div class="col-md-6 text-end">
-                    <select name="pageSize" class="form-select d-inline-block w-auto" onchange="this.form.submit()">
-                        <option value="10" selected="@(Model.SearchDto.PageSize == 10)">10</option>
-                        <option value="25" selected="@(Model.SearchDto.PageSize == 25)">25</option>
-                        <option value="50" selected="@(Model.SearchDto.PageSize == 50)">50</option>
-                    </select>
+                    <form method="post" asp-page-handler="ChangePageSize" style="display: inline;">
+                        <select name="pageSize" class="form-select d-inline-block w-auto" onchange="this.form.submit()">
+                            <option value="10" selected="@(Model.SearchDto.PageSize == 10)">10</option>
+                            <option value="25" selected="@(Model.SearchDto.PageSize == 25)">25</option>
+                            <option value="50" selected="@(Model.SearchDto.PageSize == 50)">50</option>
+                        </select>
+                    </form>
                 </div>
             </div>
         </div>
@@ -47,7 +49,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach (var medication in Model.Medications)
+                    @foreach (MedicationDto medication in Model.Medications)
                     {
                         <tr>
                             <td>
@@ -81,7 +83,9 @@
 
                         @for (int i = 1; i <= Model.Pagination.TotalPages; i++)
                         {
-                            <li class="page-item @(i == Model.Pagination.Page ? "active" : "")">
+                            <li class="page-item @(i == Model.Pagination.Page
+                                                     ? "active"
+                                                     : "")">
                                 <a class="page-link" asp-page="Index" asp-route-page="@i"
                                    asp-route-searchTerm="@Model.SearchDto.SearchTerm"
                                    asp-route-pageSize="@Model.SearchDto.PageSize">
@@ -125,11 +129,4 @@ else
     </div>
 }
 
-@section Scripts {
-    <script>
-        // Автоматическая отправка формы при изменении размера страницы
-        document.querySelector('select[name="pageSize"]').addEventListener('change', function() {
-            this.form.submit();
-        });
-    </script>
-}
+

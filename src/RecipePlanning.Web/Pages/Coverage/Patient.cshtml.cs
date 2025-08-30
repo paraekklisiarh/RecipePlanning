@@ -24,15 +24,18 @@ public class PatientModel : PageModel
             if (Patient == null)
             {
                 _logger.LogWarning("Пациент с ID {PatientId} не найден", id);
+
                 return NotFound();
             }
 
             _logger.LogInformation("Обеспеченность пациента {PatientId} успешно загружена", id);
+
             return Page();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Ошибка при загрузке обеспеченности пациента {PatientId}", id);
+
             return NotFound();
         }
     }

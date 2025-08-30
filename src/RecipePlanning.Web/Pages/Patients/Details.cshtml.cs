@@ -10,8 +10,7 @@ public class DetailsModel : PageModel
     public PatientDto? Patient { get; set; }
     public List<MedicationDto> AvailableMedications { get; set; } = [];
 
-    [BindProperty]
-    public CreatePatientMedicationNeedDto CreateNeedDto { get; set; } = new();
+    [BindProperty] public CreatePatientMedicationNeedDto CreateNeedDto { get; set; } = new();
 
     public DetailsModel(
         IPatientService patientService,
@@ -37,10 +36,11 @@ public class DetailsModel : PageModel
             }
 
             // Получаем доступные препараты для добавления потребностей
-            var medicationsResult = await _medicationService.SearchMedicationsAsync(new MedicationSearchDto
-            {
-                PageSize = 1000,
-            });
+            PaginatedResultDto<MedicationDto> medicationsResult = await _medicationService.SearchMedicationsAsync(
+                new MedicationSearchDto
+                {
+                    PageSize = 1000,
+                });
             AvailableMedications = medicationsResult.Items;
 
             return Page();
@@ -48,12 +48,13 @@ public class DetailsModel : PageModel
         catch (Exception ex)
         {
             _logger.LogError(ex, "Ошибка при загрузке деталей пациента {PatientId}", id);
+
             return NotFound();
         }
     }
 
     /// <summary>
-    /// Создание потребности пациента в препарате
+    ///     Создание потребности пациента в препарате
     /// </summary>
     public async Task<IActionResult> OnPostCreateNeedAsync(Guid id)
     {
@@ -62,7 +63,11 @@ public class DetailsModel : PageModel
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Проверьте правильность введенных данных";
-                return RedirectToPage(new { id });
+
+                return RedirectToPage(new
+                {
+                    id,
+                });
             }
 
             // Устанавливаем ID пациента из URL
@@ -71,18 +76,30 @@ public class DetailsModel : PageModel
             await _needService.CreatePatientNeedAsync(CreateNeedDto);
 
             TempData["SuccessMessage"] = "Потребность успешно добавлена";
-            return RedirectToPage(new { id });
+
+            return RedirectToPage(new
+            {
+                id,
+            });
         }
         catch (ArgumentException ex)
         {
             TempData["ErrorMessage"] = ex.Message;
-            return RedirectToPage(new { id });
+
+            return RedirectToPage(new
+            {
+                id,
+            });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Ошибка при создании потребности для пациента {PatientId}", id);
             TempData["ErrorMessage"] = "Произошла ошибка при создании потребности";
-            return RedirectToPage(new { id });
+
+            return RedirectToPage(new
+            {
+                id,
+            });
         }
     }
 }

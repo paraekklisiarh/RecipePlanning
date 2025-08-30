@@ -24,7 +24,7 @@ public class CoverageController : ControllerBase
     {
         try
         {
-            var report = await _coverageService.GetPatientCoverageReportAsync(patientId);
+            PatientCoverageReportDto? report = await _coverageService.GetPatientCoverageReportAsync(patientId);
             if (report == null)
             {
                 return NotFound(ApiResultDto<PatientCoverageReportDto>.ErrorResult("Пациент не найден"));
@@ -96,7 +96,7 @@ public class CoverageController : ControllerBase
     {
         try
         {
-            var periods = await _coverageService.GetPatientMedicationCoverageAsync(patientId, medicationId);
+            List<CoveragePeriodDto> periods = await _coverageService.GetPatientMedicationCoverageAsync(patientId, medicationId);
 
             return Ok(ApiResultDto<List<CoveragePeriodDto>>.SuccessResult(periods));
         }

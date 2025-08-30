@@ -24,7 +24,7 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            var needs = await _needService.GetPatientNeedsAsync(patientId);
+            List<PatientMedicationNeedDto> needs = await _needService.GetPatientNeedsAsync(patientId);
 
             return Ok(ApiResultDto<List<PatientMedicationNeedDto>>.SuccessResult(needs));
         }
@@ -46,7 +46,7 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            var need = await _needService.GetPatientNeedByIdAsync(patientId, needId);
+            PatientMedicationNeedDto? need = await _needService.GetPatientNeedByIdAsync(patientId, needId);
             if (need == null)
             {
                 return NotFound(ApiResultDto<PatientMedicationNeedDto>.ErrorResult("Потребность не найдена"));
@@ -80,7 +80,7 @@ public class PatientNeedsController : ControllerBase
                     "ID пациента в URL не совпадает с ID в данных"));
             }
 
-            var need = await _needService.CreatePatientNeedAsync(createDto);
+            PatientMedicationNeedDto need = await _needService.CreatePatientNeedAsync(createDto);
 
             return CreatedAtAction(nameof(GetPatientNeed),
                 new
@@ -115,7 +115,7 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            var need = await _needService.UpdatePatientNeedAsync(patientId, needId, updateDto);
+            PatientMedicationNeedDto? need = await _needService.UpdatePatientNeedAsync(patientId, needId, updateDto);
             if (need == null)
             {
                 return NotFound(ApiResultDto<PatientMedicationNeedDto>.ErrorResult("Потребность не найдена"));
@@ -145,7 +145,7 @@ public class PatientNeedsController : ControllerBase
     {
         try
         {
-            var success = await _needService.DeletePatientNeedAsync(patientId, needId);
+            bool success = await _needService.DeletePatientNeedAsync(patientId, needId);
             if (!success)
             {
                 return NotFound(ApiResultDto.ErrorResult("Потребность не найдена"));

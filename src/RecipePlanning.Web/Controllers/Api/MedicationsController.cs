@@ -25,7 +25,7 @@ public class MedicationsController : ControllerBase
     {
         try
         {
-            var result = await _medicationService.SearchMedicationsAsync(searchDto);
+            PaginatedResultDto<MedicationDto> result = await _medicationService.SearchMedicationsAsync(searchDto);
 
             return Ok(ApiResultDto<PaginatedResultDto<MedicationDto>>.SuccessResult(result));
         }
@@ -47,7 +47,7 @@ public class MedicationsController : ControllerBase
     {
         try
         {
-            var medication = await _medicationService.GetMedicationByIdAsync(id);
+            MedicationDto? medication = await _medicationService.GetMedicationByIdAsync(id);
             if (medication == null)
             {
                 return NotFound(ApiResultDto<MedicationDto>.ErrorResult("Препарат не найден"));

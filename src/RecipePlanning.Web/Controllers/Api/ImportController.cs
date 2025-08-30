@@ -34,8 +34,8 @@ public class ImportController : ControllerBase
                 return BadRequest(ApiResultDto<ImportResultDto>.ErrorResult("Поддерживаются только XML файлы"));
             }
 
-            await using var stream = file.OpenReadStream();
-            var result = await _importService.ImportXmlAsync(stream);
+            await using Stream stream = file.OpenReadStream();
+            ImportResultDto result = await _importService.ImportXmlAsync(stream);
 
             return Ok(ApiResultDto<ImportResultDto>.SuccessResult(result,
                 result.Success
@@ -70,7 +70,7 @@ public class ImportController : ControllerBase
                 return BadRequest(ApiResultDto<ImportResultDto>.ErrorResult("Поддерживаются только XML файлы"));
             }
 
-            await using var stream = file.OpenReadStream();
+            await using Stream stream = file.OpenReadStream();
             ImportResultDto statistics = await _importService.ValidateXmlAsync(stream);
 
             return Ok(ApiResultDto<ImportResultDto>.SuccessResult(statistics,

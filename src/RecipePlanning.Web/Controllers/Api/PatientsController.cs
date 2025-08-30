@@ -25,7 +25,7 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            var result = await _patientService.SearchPatientsAsync(searchDto);
+            PaginatedResultDto<PatientDto> result = await _patientService.SearchPatientsAsync(searchDto);
 
             return Ok(ApiResultDto<PaginatedResultDto<PatientDto>>.SuccessResult(result));
         }
@@ -47,7 +47,7 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            var patient = await _patientService.GetPatientByIdAsync(id);
+            PatientDto? patient = await _patientService.GetPatientByIdAsync(id);
             if (patient == null)
             {
                 return NotFound(ApiResultDto<PatientDto>.ErrorResult("Пациент не найден"));
@@ -74,7 +74,7 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            var patient = await _patientService.CreatePatientAsync(createDto);
+            PatientDto patient = await _patientService.CreatePatientAsync(createDto);
 
             return CreatedAtAction(nameof(GetPatient),
                 new
@@ -105,7 +105,7 @@ public class PatientsController : ControllerBase
     {
         try
         {
-            var success = await _patientService.DeletePatientAsync(id);
+            bool success = await _patientService.DeletePatientAsync(id);
             if (!success)
             {
                 return NotFound(ApiResultDto.ErrorResult("Пациент не найден"));

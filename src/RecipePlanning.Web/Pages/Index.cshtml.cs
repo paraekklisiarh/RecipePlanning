@@ -20,7 +20,7 @@ public class IndexModel : PageModel
         try
         {
             // Получаем статистику импорта
-            var importStats = await _importService.GetImportStatisticsAsync();
+            ImportStatisticsDto importStats = await _importService.GetImportStatisticsAsync();
 
             Statistics = new DashboardStatistics
             {

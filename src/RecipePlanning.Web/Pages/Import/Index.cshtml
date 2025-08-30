@@ -1,5 +1,5 @@
 @page
-@model RecipePlanning.Web.Pages.Import.IndexModel
+@model IndexModel
 @{
     ViewData["Title"] = "Импорт данных";
 }
@@ -56,9 +56,11 @@
                         <button type="submit" class="btn btn-primary" id="submitBtn">
                             <i class="fas fa-upload"></i> Загрузить
                         </button>
-                        <button type="button" class="btn btn-outline-secondary" onclick="clearForm()">
-                            <i class="fas fa-times"></i> Очистить
-                        </button>
+                        <form method="post" asp-page-handler="ClearForm" style="display: inline;">
+                            <button type="submit" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Очистить
+                            </button>
+                        </form>
                     </div>
                 </form>
             </div>
@@ -116,7 +118,7 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    @foreach (var error in Model.ImportResult.Errors.Take(10))
+                                    @foreach (ImportErrorDto error in Model.ImportResult.Errors.Take(10))
                                     {
                                         <tr>
                                             <td>@error.RowNumber</td>
@@ -196,24 +198,4 @@
     </div>
 </div>
 
-@section Scripts {
-    <script>
-        function clearForm() {
-            document.getElementById('xmlFile').value = '';
-            document.getElementById('validateOnly').checked = false;
-        }
-        
-        document.getElementById('importForm').addEventListener('submit', function() {
-            const submitBtn = document.getElementById('submitBtn');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Загрузка...';
-            submitBtn.disabled = true;
-            
-            // Восстанавливаем кнопку через 30 секунд на случай ошибки
-            setTimeout(function() {
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-            }, 30000);
-        });
-    </script>
-}
+

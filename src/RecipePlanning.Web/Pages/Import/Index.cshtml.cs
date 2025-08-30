@@ -3,13 +3,15 @@ namespace RecipePlanning.Web.Pages.Import;
 public class IndexModel : PageModel
 {
     private readonly IImportService _importService;
+    private readonly ILogger<IndexModel> _logger;
 
     public ImportResultDto? ImportResult { get; set; }
     public ImportStatisticsDto? Statistics { get; set; }
 
-    public IndexModel(IImportService importService)
+    public IndexModel(IImportService importService, ILogger<IndexModel> logger)
     {
         _importService = importService;
+        _logger = logger;
     }
 
     public async Task OnGetAsync()
@@ -18,8 +20,9 @@ public class IndexModel : PageModel
         {
             Statistics = await _importService.GetImportStatisticsAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Ошибка при загрузке статистики импорта");
             // В случае ошибки показываем пустую статистику
             Statistics = new ImportStatisticsDto();
         }
@@ -50,12 +53,15 @@ public class IndexModel : PageModel
 
         try
         {
-            await using var stream = xmlFile.OpenReadStream();
+            _logger.LogInformation("Начало импорта файла {FileName}, validateOnly: {ValidateOnly}", xmlFile.FileName, validateOnly);
+
+            await using Stream stream = xmlFile.OpenReadStream();
 
             if (validateOnly)
             {
                 ImportResult = await _importService.ValidateXmlAsync(stream);
                 TempData["SuccessMessage"] = "Валидация завершена";
+                _logger.LogInformation("Валидация файла {FileName} завершена", xmlFile.FileName);
             }
             else
             {
@@ -64,10 +70,14 @@ public class IndexModel : PageModel
                 if (ImportResult.Success)
                 {
                     TempData["SuccessMessage"] = $"Импорт завершен успешно. Обработано {ImportResult.ProcessedCount} записей";
+                    _logger.LogInformation("Импорт файла {FileName} завершен успешно. Обработано {ProcessedCount} записей",
+                        xmlFile.FileName,
+                        ImportResult.ProcessedCount);
                 }
                 else
                 {
                     TempData["ErrorMessage"] = $"Ошибка импорта: {ImportResult.Message}";
+                    _logger.LogWarning("Ошибка импорта файла {FileName}: {Message}", xmlFile.FileName, ImportResult.Message);
                 }
             }
 
@@ -76,9 +86,25 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Ошибка при импорте файла {FileName}", xmlFile.FileName);
             TempData["ErrorMessage"] = $"Произошла ошибка: {ex.Message}";
         }
 
         return Page();
+    }
+
+    /// <summary>
+    ///     Очистка формы импорта
+    /// </summary>
+    public IActionResult OnPostClearForm()
+    {
+        _logger.LogInformation("Очистка формы импорта");
+
+        // Очищаем результаты импорта
+        ImportResult = null;
+
+        TempData["SuccessMessage"] = "Форма очищена";
+
+        return RedirectToPage();
     }
 }

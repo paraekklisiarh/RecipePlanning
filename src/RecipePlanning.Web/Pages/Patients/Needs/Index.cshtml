@@ -1,5 +1,5 @@
 @page "{patientId:guid}"
-@model RecipePlanning.Web.Pages.Patients.Needs.IndexModel
+@model IndexModel
 @{
     ViewData["Title"] = $"Потребности пациента: {Model.Patient?.FullName}";
 }
@@ -77,7 +77,7 @@
                                 </tr>
                                 </thead>
                                 <tbody>
-                                @foreach (var need in Model.PatientNeeds)
+                                @foreach (PatientMedicationNeedDto need in Model.PatientNeeds)
                                 {
                                     <tr>
                                         <td>
@@ -115,9 +115,13 @@
                                                         title="Редактировать">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <form method="post" asp-page-handler="DeleteNeed" asp-route-patientId="@Model.Patient.Id" asp-route-needId="@need.Id" 
-                                                      style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить потребность в препарате @need.Medication.Name?')">
-                                                    <button type="submit" class="btn btn-outline-danger" title="Удалить">
+                                                <form method="post" asp-page-handler="DeleteNeed"
+                                                      asp-route-patientId="@Model.Patient.Id"
+                                                      asp-route-needId="@need.Id"
+                                                      style="display: inline;"
+                                                      onsubmit="return confirm('Вы уверены, что хотите удалить потребность в препарате @need.Medication.Name?')">
+                                                    <button type="submit" class="btn btn-outline-danger"
+                                                            title="Удалить">
                                                         <i class="fas fa-trash"></i>
                                                     </button>
                                                 </form>
@@ -163,9 +167,10 @@ else
                         <label asp-for="CreateNeedDto.MedicationId" class="form-label">Препарат *</label>
                         <select asp-for="CreateNeedDto.MedicationId" class="form-select" required>
                             <option value="">Выберите препарат</option>
-                            @foreach (var medication in Model.AvailableMedications)
+                            @foreach (MedicationDto medication in Model.AvailableMedications)
                             {
-                                <option value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
+                                <option
+                                    value="@medication.Id">@medication.Name - @medication.Dose, @medication.DosageForm</option>
                             }
                         </select>
                         <span asp-validation-for="CreateNeedDto.MedicationId" class="text-danger"></span>
@@ -173,7 +178,8 @@ else
 
                     <div class="mb-3">
                         <label asp-for="CreateNeedDto.DailyNeed" class="form-label">Суточная потребность *</label>
-                        <input asp-for="CreateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0" required/>
+                        <input asp-for="CreateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0"
+                               required/>
                         <span asp-validation-for="CreateNeedDto.DailyNeed" class="text-danger"></span>
                     </div>
 
@@ -188,7 +194,8 @@ else
 
                     <div class="mb-3" id="intervalGroup" style="display: none;">
                         <label asp-for="CreateNeedDto.DaysInterval" class="form-label">Интервал (дни)</label>
-                        <input asp-for="CreateNeedDto.DaysInterval" type="number" class="form-control" min="1" value="1"/>
+                        <input asp-for="CreateNeedDto.DaysInterval" type="number" class="form-control" min="1"
+                               value="1"/>
                         <span asp-validation-for="CreateNeedDto.DaysInterval" class="text-danger"></span>
                     </div>
                 </div>
@@ -209,12 +216,14 @@ else
                 <h5 class="modal-title">Редактировать потребность</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form method="post" asp-page-handler="UpdateNeed" asp-route-patientId="@Model.Patient?.Id" id="editNeedForm">
+            <form method="post" asp-page-handler="UpdateNeed" asp-route-patientId="@Model.Patient?.Id"
+                  id="editNeedForm">
                 <input type="hidden" id="editNeedId" name="needId"/>
                 <div class="modal-body">
                     <div class="mb-3">
                         <label asp-for="UpdateNeedDto.DailyNeed" class="form-label">Суточная потребность *</label>
-                        <input asp-for="UpdateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0" required/>
+                        <input asp-for="UpdateNeedDto.DailyNeed" type="number" class="form-control" step="0.01" min="0"
+                               required/>
                         <span asp-validation-for="UpdateNeedDto.DailyNeed" class="text-danger"></span>
                     </div>
 
@@ -229,7 +238,8 @@ else
 
                     <div class="mb-3" id="editIntervalGroup" style="display: none;">
                         <label asp-for="UpdateNeedDto.DaysInterval" class="form-label">Интервал (дни)</label>
-                        <input asp-for="UpdateNeedDto.DaysInterval" type="number" class="form-control" min="1" value="1"/>
+                        <input asp-for="UpdateNeedDto.DaysInterval" type="number" class="form-control" min="1"
+                               value="1"/>
                         <span asp-validation-for="UpdateNeedDto.DaysInterval" class="text-danger"></span>
                     </div>
                 </div>
